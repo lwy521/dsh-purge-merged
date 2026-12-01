@@ -1,6 +1,7 @@
 # dsh-purge-merged
 
-<p align="center">[中文] · [English](docs/README.en.md)＜/p＞
+<p align="center">[中文] · [English](docs/README.en.md)
+
 
 **让 AI 更专注地辅助你的学习与动手实验。**
 
