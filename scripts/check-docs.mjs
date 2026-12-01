@@ -46,7 +46,7 @@ if (!hostLine) problems.push("README.md 缺少「适配 DSH Desktop …」的版
 // Copyable release commands must move with the package version, not retain an old TGZ.
 for (const file of ["README.md", "docs/README.en.md"]) {
   const doc = read(file);
-  const links = [...doc.matchAll(/releases\/download\/v([0-9.]+)\/dsh-purge-merged-([0-9.]+)\.tgz/g)];
+  const links = [...doc.matchAll(/releases\/download\/v([0-9][0-9A-Za-z.\-]*)\/dsh-purge-merged-([0-9][0-9A-Za-z.\-]*)\.tgz/g)];
   if (!links.length) problems.push(`${file} 缺少固定版本的官方 CLI 安装来源`);
   for (const [, tag, archive] of links) if (tag !== version || archive !== version)
     problems.push(`${file} CLI 安装链接版本必须为 ${version}`);

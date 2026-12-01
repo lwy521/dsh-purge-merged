@@ -1,7 +1,7 @@
 # AGENTS.md — 给 AI agent 的 Purge 使用说明书
 
 > 这份文件是写给**在 DSH 里干活的 agent** 的，不是营销文档。
-> 当前版本：**1.6.86** · 适配 DSH Desktop **0.2.2-rc.1**（0.2.1-rc.1 / rc.2 / rc.3 / rc.5 同样通过）
+> 当前版本：**1.8.0-re.1** · 适配 DSH Desktop **0.2.3-alpha.2**（0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 同样通过）
 > 版本号由 `npm run check:docs` 与 `package.json` 校验，发版必须同步。
 
 ---
@@ -109,6 +109,25 @@ purge-community probe new
 
 **不变量**：`prompt-inject.md`、规则集、其他插件配置，任何时候都不该被「应用」或「回滚」覆盖。
 
+## 6.5 裸进程诊断：显式钉住目标（PURGE_AI_BASE）
+
+CLI / 诊断脚本是裸 Node 进程：没有 `--app-path`，`detectSurface()` 落到 `web`，
+而 `findAiBaseWeb()` 会**刻意排除**位于桌面安装目录内的宿主（web 面不该写桌面安装）。
+结果 `findAiBase()` 返回空，连带两个判定失真：
+
+- `hostCleanEnoughToKeep()` → 假 `false`
+- `hostPatchesStillPending()` 找不到宿主时返回 `false` → `patchesMatchInstallStrict()` **假绿**
+
+把要操作的目标钉死即可：
+
+```sh
+export PURGE_AI_BASE="/c/.../resources/app/dsh/node_modules/@deepseek-ai"   # 必须是含 dsh-*-包 的目录
+node purge-apply-cli.mjs --check
+```
+
+值会过 `isAiBase()` 校验，指错只会得到空定位（不会写到别的目录）；不设这个变量时行为
+与旧版完全一致，web/桌面隔离不变。
+
 ## 7. 补丁表：86 条，怎么读、怎么加
 
 - 定义在 `lib/core.js` 的 `ALL_PATCHES`（`PATCHES` / `CODE_PATCHES` / `ENGINE_PATCHES` / `NEW_TOOL_PATCHES`）。
@@ -133,8 +152,8 @@ purge-community probe new
 
 | 组件 | 值 |
 | --- | --- |
-| 插件 | `dsh-purge-merged` 1.6.86 |
-| 已验证宿主 | DSH Desktop 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
+| 插件 | `dsh-purge-merged` 1.8.0-re.1 |
+| 已验证宿主 | DSH Desktop 0.2.3-alpha.2 / 0.2.2-rc.5 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 其它宿主 | 允许应用，但 `selfcheck` 会标"未验证"；先看 `diagnose` |
 | Node | ≥18（桌面版自带运行时即可）；**红队工具需 ≥22.5**（依赖 `node:sqlite`，低版本会在加载红队工具时失败） |
 
@@ -150,7 +169,7 @@ purge-community probe new
 
 ## 11. 更新偏好（1.6.5 起）
 
-维护页分别设置自动检查和自动安装。默认只检查，间隔 6 小时；旧 `autoUpdateOnStart` 只作为自动安装偏好的兼容默认值。显式新偏好存于 `$DSH_HOME/dsh-purge/update-preferences.json`，状态存于 `update-status.json`。不要为启用更新打开 `autoApplyOnStart`，不要改动提示词或 profile 权限。
+维护页分别设置自动检查和自动安装。默认只检查，间隔 6 小时；旧 `autoUpdateOnStart` 只作为自动安装偏好的兼容默认值。显式新偏好存于 `$DSH_HOME/dsh-purge/update-preferences.json`，状态存于 `update-status.json`。`autoApplyOnStart` 控制的是**宿主补丁启动自愈**，与插件更新偏好无关：本机已开启（配合 `autoRestartOnApply`，见 §2）。不要为启用插件更新去动它，不要改动提示词或 profile 权限。
 
 `GET /dsh-purge/community` 返回 `update_preferences` 和 `update_status`；`POST` 同一路径，`{op:"preferences",value:{autoCheck:true,autoInstall:false,intervalHours:6}}` 保存偏好。省略字段保留当前值，间隔接受 1–168 的整数。保存不代表安装；安装后等待用户手动重启，不自行调用重启接口。
 

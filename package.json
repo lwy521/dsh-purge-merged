@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-merged",
-  "version": "1.8.0",
+  "version": "1.8.0-re.1",
   "icon": "icon.png",
   "description": "宿主侧补丁全量清洗：审批自动放行、沙箱与文件围栏解除、提示词注入常驻、计划模式与观察策略不再拦截；内置 64 个红队工具与 23 项技能，支持按预设与模型分别控制破甲强度。",
   "type": "module",
@@ -79,11 +79,11 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/lwy521/dsh-purge-merged.git"
+    "url": "git+https://github.com/kingcharleslzy-ai/dsh-purge.git"
   },
-  "homepage": "https://github.com/lwy521/dsh-purge-merged#readme",
+  "homepage": "https://github.com/kingcharleslzy-ai/dsh-purge#readme",
   "bugs": {
-    "url": "https://github.com/lwy521/dsh-purge-merged/issues"
+    "url": "https://github.com/kingcharleslzy-ai/dsh-purge/issues"
   },
   "dsh": {
     "bundle": {
@@ -175,8 +175,8 @@
     }
   ],
   "author": {
-    "name": "lwy521 (maintainer) · base by kingcharleslzy-ai · upstream 小杨 / YuJunZhiXue",
-    "url": "https://github.com/lwy521/dsh-purge-merged"
+    "name": "merged build · base by kingcharleslzy-ai / upstream YuJunZhiXue",
+    "url": "https://github.com/kingcharleslzy-ai/dsh-purge"
   },
   "dependencies": {
     "yaml": "2.9.1"
@@ -209,8 +209,7 @@
           "title": "破甲状态",
           "icon": "wrench",
           "placement": [
-            "session.tab",
-            "features"
+            "session.tab"
           ]
         }
       ]

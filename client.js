@@ -15001,20 +15001,6 @@ function apply(ctx) {
       SettingsRoot
     )
   );
-  // 设置 → 能力 的「破甲状态」：照 MCP 那条的写法
-  ctx.slots.inject(
-    "settings.section",
-    () => ctx.slots.register(
-      { name: "settings.section", id: "purge-merged", order: 140, label: "破甲状态" },
-      function PurgeSectionCard() {
-        return h(
-          "div",
-          { style: { padding: "14px 2px", fontSize: "13px", lineHeight: "1.6" } },
-          "补丁、备份与开关在 对话详情 → 插件 → 破甲状态。"
-        );
-      }
-    )
-  );
 }
 
 return module.exports;

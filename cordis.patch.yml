@@ -32,13 +32,16 @@
     personaSuffix: ""
 
 - insert:
-    - id: dsh-purge-merged
+    - id: dsh-purge
       name: 'dsh-purge-merged'
       inject: [systemPrompt, tools]
       config:
         enabled: true
         excludePresets: []
-        autoApplyOnStart: false
+        # [本地自动闭环] 启动自愈：每次启动检查补丁，缺失就重写，写完用 detached helper
+        # 自动重启一次（带 3 分钟冷却 + 连续 2 次上限），全程无需手动点「应用」。
+        autoApplyOnStart: true
+        autoRestartOnApply: true
         autoUpdateOnStart: false
         autoRevertOnMissing: false
         injectOnce: false
