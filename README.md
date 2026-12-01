@@ -1,9 +1,9 @@
 # dsh-purge-merged
 
 **让 AI 更专注地辅助你的学习与动手实验**
-
+<div align="center">
 [中文]·[English](docs/README.en.md)
-
+＜/div＞
 给 DeepSeek Harness 的自托管控件（俗称「破甲」插件）· 86 条宿主补丁 · 25 层状态自检 · 左侧栏整页设置
 
 [![Release](https://img.shields.io/github/v/release/lwy521/dsh-purge-merged?label=release)](https://github.com/lwy521/dsh-purge-merged/releases)
