@@ -1,6 +1,6 @@
-<div align="center">
-
 #dsh-purge-merged
+
+<div align="center">
 
 **让 AI 更专注地辅助你的学习与动手实验。**
 
