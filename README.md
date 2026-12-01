@@ -1,5 +1,6 @@
 # dsh-purge-merged
 [中文]·[English](docs/README.en.md)
+
 **让 AI 更专注地辅助你的学习与动手实验**
 
 给 DeepSeek Harness 的自托管控件（俗称「破甲」插件）· 86 条宿主补丁 · 25 层状态自检 · 左侧栏整页设置
