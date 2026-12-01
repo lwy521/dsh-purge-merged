@@ -1,7 +1,6 @@
 # dsh-purge-merged
 
 **让 AI 更专注地辅助你的学习与动手实验**
-<div align="center">
 [中文]·[English](docs/README.en.md)
 
 给 DeepSeek Harness 的自托管控件（俗称「破甲」插件）· 86 条宿主补丁 · 25 层状态自检 · 左侧栏整页设置
@@ -18,7 +17,9 @@
 当前版本 **1.8.0-re.1** · 适配 **DSH Desktop 0.2.3-alpha.2**（0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 同样通过）
 
 
-1.8.0-re.1 适配 DSH Desktop 0.2.3-alpha.2，并修复带命中数契约的补丁（如 #40）重复「应用」时被判失败的问题。[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.0-re.1)。
+1.8.0-re.1 适配 DSH Desktop 0.2.3-alpha.2，并修复带命中数契约的补丁（如 #40）重复「应用」时被判失败的问题
+
+[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.0-re.1)。
 
 **原项目与作者**：基于 [小杨 / YuJunZhiXue 的 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 独立维护。原仓库已恢复；保留原作者署名、版权与 MIT 许可证。社区版由本仓库维护，并非原作者官方发行。
 
