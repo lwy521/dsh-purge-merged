@@ -22,7 +22,7 @@
 
 1.8.0-re.1 适配 DSH Desktop 0.2.3-alpha.2，并修复带命中数契约的补丁（如 #40）重复「应用」时被判失败的问题
 
-[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.0-re.1)。
+[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.0-re.1)
 
 **原项目与作者**：基于 [小杨 / YuJunZhiXue 的 dsh-purge](https://github.com/YuJunZhiXue/dsh-purge) 独立维护。原仓库已恢复；保留原作者署名、版权与 MIT 许可证。社区版由本仓库维护，并非原作者官方发行。
 
