@@ -1,7 +1,8 @@
-# dsh-purge-merged
 <p align="center">
   <b>简体中文</b> · <a href="README.en.md">English</a>
 </p>
+
+# dsh-purge-merged
 
 **让 AI 更专注地辅助你的学习与动手实验**
 
