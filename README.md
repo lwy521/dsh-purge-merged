@@ -6,7 +6,7 @@
 
 给 DeepSeek Harness 的自托管控件（俗称「破甲」插件）· 86 条宿主补丁 · 25 层状态自检 · 左侧栏整页设置
 
-[![Release](https://img.shields.io/github/v/release/kingcharleslzy-ai/dsh-purge?label=release)](https://github.com/kingcharleslzy-ai/dsh-purge/releases)
+[![Release](https://img.shields.io/github/v/release/lwy521/dsh-purge-merged?label=release)](https://github.com/kingcharleslzy-ai/dsh-purge/releases)
 ![下载量](https://img.shields.io/github/downloads/lwy521/dsh-purge-merged/total?logo=github)
 
 <a href="https://github.com/ccch1mneyyy/dsh-go/stargazers"><img alt="GitHub Star 数" src="https://img.shields.io/github/stars/lwy521/dsh-purge-merged?style=flat-square&logo=github&label=Star&color=4B67B4&labelColor=2B3245"></a>
