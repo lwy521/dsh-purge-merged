@@ -11,7 +11,7 @@
 
 
 <p align="center">
-<a href="https://github.com//lwy521/dsh-purge-merged/releases/latest"><img alt="从 GitHub Releases 下载" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245">＜/a＞
+<a href="https://github.com//lwy521/dsh-purge-merged/releases/latest"><img alt="从 GitHub Releases 下载" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245">
 </p>
 
 当前版本 **1.8.0-re.1** · 适配 **DSH Desktop 0.2.3-alpha.2**（0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 同样通过） · [English](docs/README.en.md)
