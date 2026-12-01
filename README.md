@@ -9,6 +9,11 @@
 [![Release](https://img.shields.io/github/v/release/kingcharleslzy-ai/dsh-purge?label=release)](https://github.com/kingcharleslzy-ai/dsh-purge/releases)
 [![Checks](https://github.com/kingcharleslzy-ai/dsh-purge/actions/workflows/community.yml/badge.svg)](https://github.com/kingcharleslzy-ai/dsh-purge/actions/workflows/community.yml)
 
+
+<p align="center">
+  <a href="https://github.com//lwy521/dsh-purge-merged/releases/latest"><img alt="从 GitHub Releases 下载" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245"></a>&emsp;<a href="https://go.dshtui.com/download"><img alt="从官网下载页下载" src="https://img.shields.io/badge/go.dshtui.com-%E5%AE%98%E7%BD%91%E4%B8%8B%E8%BD%BD-4B67B4?style=for-the-badge&labelColor=2B3245"></a>
+</p>
+
 当前版本 **1.8.0-re.1** · 适配 **DSH Desktop 0.2.3-alpha.2**（0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 同样通过） · [English](docs/README.en.md)
 
 1.8.0-re.1 适配 DSH Desktop 0.2.3-alpha.2，并修复带命中数契约的补丁（如 #40）重复「应用」时被判失败的问题。[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.0-re.1)。
