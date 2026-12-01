@@ -13,8 +13,6 @@
 
 <p align="center">
 <a href="https://github.com//lwy521/dsh-purge-merged/releases/latest"><img alt="从 GitHub Releases 下载" src="https://img.shields.io/badge/GitHub%20Releases-%E4%B8%8B%E8%BD%BD%20APK-4B67B4?style=for-the-badge&logo=github&logoColor=white&labelColor=2B3245">
-
-＜a href="https://github.com/ccch1mneyyy/dsh-go/stargazers"><img alt="GitHub Star 数" src="https://img.shields.io/github/stars/lwy521/dsh-purge-merged?style=flat-square&logo=github&label=Star&color=4B67B4&labelColor=2B3245">＜/a＞
 </p>
 
 当前版本 **1.8.0-re.1** · 适配 **DSH Desktop 0.2.3-alpha.2**（0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 同样通过） · [English](docs/README.en.md)
