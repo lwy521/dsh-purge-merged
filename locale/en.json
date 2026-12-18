@@ -1,5 +1,7 @@
 {
   "meta": {
+    "title": "Purge",
+    "description": "A local companion for DeepSeek Harness: layered status checks, prompt and rule management, local backups and rollback.",
     "detail": "docs/detail.en.md"
   }
 }

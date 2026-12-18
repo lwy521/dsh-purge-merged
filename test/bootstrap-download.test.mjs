@@ -75,3 +75,16 @@ test('archive budget preserves bounded user preference',()=>{
   assert.equal(archiveDownloadBudget({}),180000);assert.equal(archiveDownloadBudget({PURGE_DOWNLOAD_TIMEOUT_MS:'900000'}),900000);
   for(const value of ['0','29999','900001','NaN','1.5','-1'])assert.throws(()=>archiveDownloadBudget({PURGE_DOWNLOAD_TIMEOUT_MS:value}));
 });
+test('bootstrap accepts the canonical checksum name only when the legacy suffix is absent',async t=>{
+  const home=fs.mkdtempSync(path.join(os.tmpdir(),'purge-canonical-checksum-'));t.after(()=>fs.rmSync(home,{recursive:true,force:true}));
+  const profile=path.join(home,'profiles/desktop');fs.mkdirSync(profile,{recursive:true});fs.writeFileSync(path.join(profile,'package.json'),'{}');
+  const seen=[];
+  await assert.rejects(bootstrapInstall({home,cli:'fixture',version:'1.8.16',request:async()=>{throw network('ENETUNREACH');},download:{sleep:async()=>{},curlRequest:async u=>{
+    seen.push(u);
+    if(u.endsWith('.txt'))return {status:404,headers:new Headers(),body:Buffer.alloc(0)};
+    return {status:200,headers:new Headers(),body:Buffer.from(u.endsWith('.tgz')?'tampered':'0'.repeat(64)+'  dsh-purge-merged-1.8.16.tgz\n')};
+  }},log:()=>{},run:async()=>assert.fail('must not extract/install')}),/SHA256/);
+  assert(seen.some(u=>u.endsWith('/SHA256SUMS.txt')));
+  assert(seen.some(u=>u.endsWith('/SHA256SUMS')));
+  assert.deepEqual(fs.readdirSync(home),['profiles']);
+});

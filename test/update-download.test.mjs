@@ -57,3 +57,26 @@ test('older API metadata falls back only to direct official checksum', async t =
   await assert.rejects(prepareRelease({}, {ref:'v1.6.36',version:'1.6.36',asset:archive,sums}, request),/official sums unavailable/);
   assert.deepEqual(urls,[`https://api.github.com/repos/${REPOSITORY}/releases/tags/v1.6.36`,sums]);
 });
+
+test('official releases may carry the canonical checksum asset without a .txt suffix',async t=>{
+  const base=fs.mkdtempSync(path.join(os.tmpdir(),'purge-canonical-checksum-'));
+  t.after(()=>fs.rmSync(base,{recursive:true,force:true}));
+  const sums=archive.replace(/[^/]+$/,'SHA256SUMS'), name=archive.split('/').at(-1);
+  const bytes=Buffer.from('fixture bytes whose hash is checked before archive validation');
+  const digest=createHash('sha256').update(bytes).digest('hex');
+  const calls=[];
+  let failure;
+  try {
+    await prepareRelease({base},{
+      ref:'v1.6.36',version:'1.6.36',asset:archive,sums,
+    },async url=>{
+      calls.push(String(url));
+      if(String(url)===sums)return new Response(`${digest} *${name}\n`);
+      if(String(url)===archive)return new Response(bytes);
+      throw Error('unexpected request');
+    });
+  } catch(error) { failure=error; }
+  assert.deepEqual(calls,[sums,archive]);
+  assert(failure,'fixture bytes are not a valid archive; checksum validation must hand them to the archive validator');
+  assert(!/不属于当前项目的官方发行来源|缺少有效 SHA256|校验失败/.test(failure.message));
+});

@@ -1,6 +1,6 @@
 {
   "name": "dsh-purge-merged",
-  "version": "1.8.16",
+  "version": "1.8.17",
   "description": "让 AI 更专注地辅助学习与动手实验：DSH 附加组件，提供状态自检、提示词与规则管理、本机备份与回滚。",
   "type": "module",
   "main": "lib/index.js",
@@ -15,6 +15,8 @@
     "./redteam/ui": "./lib/redteam/ui.js",
     "./redteam/tools": "./lib/redteam/tools.js",
     "./package.json": "./package.json",
+    "./locale/en.json": "./locale/en.json",
+    "./locale/zh.json": "./locale/zh.json",
     "./presets-plugin": "./lib/presets-plugin.js"
   },
   "bin": {
@@ -103,7 +105,7 @@
     },
     "install": {
       "preferred": "tarball",
-      "tarball": "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.16/dsh-purge-merged-1.8.16.tgz",
+      "tarball": "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.17/dsh-purge-merged-1.8.17.tgz",
       "git": "https://github.com/lwy521/dsh-purge-merged.git"
     },
     "compatibility": {

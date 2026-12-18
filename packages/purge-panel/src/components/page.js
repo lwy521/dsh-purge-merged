@@ -324,7 +324,7 @@ export function PurgePage() {
       h(
         "div",
         { className: "dshpp-page-title" },
-        h("h1", null, "Purge"),
+        h("h1", null, "破甲状态"),
         h(
           "p",
           null,

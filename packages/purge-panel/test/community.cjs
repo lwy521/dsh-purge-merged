@@ -200,6 +200,7 @@ if (process.env.PANEL_CLIENT) {
 const railSeat = seats.find((x) => x.spec.name === "sidebar.panellist");
 assert(railSeat, "left rail entry is registered");
 assert.equal(railSeat.spec.id, "dsh-purge");
+assert.equal(railSeat.spec.label, "破甲状态");
 const pageSeat = seats.find((x) => x.spec.name === "main");
 assert(pageSeat, "full page is registered on the main slot");
 assert.equal(pageSeat.spec.key, "dsh-purge");
@@ -231,7 +232,7 @@ win.confirm = () => true;
     button = (text) =>
       root.findAllByType("button").find((x) => x.children.join("") === text);
   assert(
-    root.findAllByType("h1").some((x) => x.children.join("") === "Purge"),
+    root.findAllByType("h1").some((x) => x.children.join("") === "破甲状态"),
     "page title renders",
   );
   assert(root.findAllByProps({ "aria-label": "社区版维护" }).length);

@@ -91,7 +91,7 @@ function NoticePage() {
 
 function DetailSettings({ view } = {}) {
   if (view === "summary")
-    return h("span", null, "Purge · " + __PANEL_VERSION__);
+    return h("span", null, "破甲状态 · " + __PANEL_VERSION__);
   return h("div", { className: "dshpp-detail-settings" }, h(NoticePage));
 }
 
@@ -148,7 +148,7 @@ export function apply(ctx) {
         name: "sidebar.panellist",
         id: "dsh-purge",
         order: 30,
-        label: "Purge",
+        label: "破甲状态",
         inject: () => ({ t }),
       },
       PurgeGlyphIcon,

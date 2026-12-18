@@ -12,7 +12,7 @@ const repo = "lwy521/dsh-purge-merged";
 
 test("package metadata and installer links point at the owned repository", () => {
   assert.equal(pkg.name, "dsh-purge-merged");
-  assert.equal(pkg.version, "1.8.16");
+  assert.equal(pkg.version, "1.8.17");
   assert.match(pkg.repository.url, new RegExp(repo + "\\.git$"));
   assert.match(pkg.homepage, new RegExp("github\\.com/" + repo));
   assert.equal(pkg.dsh.install.git, `https://github.com/${repo}.git`);
@@ -46,5 +46,18 @@ test("frontend source registers real configuration entries only and the checked-
   assert.match(entry, /plugins\.row\.config/);
   assert.ok(client.startsWith("// Generated from src/ by npm run build. Do not edit."));
   assert.match(client, /load\(\{id:"dsh-purge-merged",factory:/);
-  assert.ok(client.includes("1.8.16"));
+  assert.ok(client.includes("1.8.17"));
+});
+
+test("the host can resolve localized display metadata while technical identity stays stable", () => {
+  assert.equal(pkg.exports["./locale/en.json"], "./locale/en.json");
+  assert.equal(pkg.exports["./locale/zh.json"], "./locale/zh.json");
+  const zh = JSON.parse(read("locale", "zh.json")).meta;
+  const en = JSON.parse(read("locale", "en.json")).meta;
+  assert.equal(zh.title, "破甲状态");
+  assert.equal(en.title, "Purge");
+  assert.ok(zh.description.length > 0 && en.description.length > 0);
+  const entry = read("packages", "purge-panel", "src", "entry.js");
+  assert.match(entry, /label:\s*"破甲状态"/);
+  assert.match(read("packages", "purge-panel", "src", "components", "page.js"), /h\("h1",\s*null,\s*"破甲状态"\)/);
 });

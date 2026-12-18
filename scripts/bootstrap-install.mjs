@@ -364,7 +364,20 @@ export async function bootstrapInstall(options = {}) {
   log(`${local ? "Verifying local" : "Downloading"} Purge Community ${version}...`);
   if (local && fs.statSync(options.archiveFile).size > 50 * 1024 * 1024) throw Error("Release file too large");
   const archive = local ? fs.readFileSync(options.archiveFile) : await downloadReleaseFile(`${base}/${filename}`, 50 * 1024 * 1024, { ...download, request, log, stage: "archive", budget: archiveDownloadBudget() });
-  const sums = local ? `${options.sha256}  ${filename}\n` : (await downloadReleaseFile(`${base}/SHA256SUMS.txt`, 64 * 1024, { ...download, request, log, stage: "checksum" })).toString("utf8");
+  let sums;
+  if (local) sums = `${options.sha256}  ${filename}\n`;
+  else {
+    const checksum=(name)=>downloadReleaseFile(`${base}/${name}`, 64 * 1024, { ...download, request, log, stage: "checksum" });
+    try {
+      sums=(await checksum("SHA256SUMS.txt")).toString("utf8");
+    } catch (e) {
+      // Releases from this fork may carry only the canonical SHA256SUMS name.
+      // Only a definite 404 permits trying that spelling; transport failures
+      // keep their original failure and never trigger an extra transport pass.
+      if (!/HTTP_404/.test(String(e?.message || ""))) throw e;
+      sums=(await checksum("SHA256SUMS")).toString("utf8");
+    }
+  }
   verifyChecksum(archive, sums, filename);
   if (dryRun) { log("SHA256 verified; dry run, nothing installed."); return { version, dryRun: true }; }
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "purge-installer-"));

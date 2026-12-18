@@ -36,6 +36,21 @@ test('rate limits, auth failures and missing resources are distinct',async()=>{
   await assert.rejects(requestUpdate('https://api.github.com/x',{fetch:async()=>new Response('SECRET RESPONSE',{status:403,headers:{'x-ratelimit-remaining':'0'}})}),e=>e.message.includes('额度耗尽')&&!e.message.includes('SECRET'));
 });
 
+test('a refused channel-configured proxy is diagnosed without exposing its address or credentials',async()=>{
+  const net=await import('node:net');
+  const probe=net.createServer();
+  await new Promise(resolve=>probe.listen(0,'127.0.0.1',resolve));
+  const port=probe.address().port;
+  await new Promise(resolve=>probe.close(resolve));
+  const secret=`http://user:private-pass@127.0.0.1:${port}`;
+  await assert.rejects(requestUpdate('https://api.github.com/repos/example/test',{env:{PURGE_HTTPS_PROXY:secret},timeout:5000}),error=>{
+    assert.match(error.message,/更新通道配置的代理连接失败（ECONNREFUSED，尝试 3 次）/);
+    assert.match(error.message,/确认代理软件已启动/);
+    assert(!error.message.includes('private-pass')&&!error.message.includes(String(port)));
+    return true;
+  });
+});
+
 test('same transport enforces redirect allowlist, size cap, and total timeout',async()=>{
   await assert.rejects(requestUpdate('https://github.com/x',{fetch:async()=>new Response(null,{status:302,headers:{location:'https://evil.example/x'}})}),/来源无效/);
   await assert.rejects(requestUpdate('https://github.com/x',{maxBytes:2,fetch:async()=>new Response('large')}),/过大/);
@@ -51,6 +66,20 @@ test('API and Atom failures remain visible, including when a cached list is used
   assert.match(fallback.degraded,/releases.atom/);
   const cached=await listForkReleases();assert(cached.cached);assert.match(cached.degraded,/releases.atom/);
   const stale=await listForkReleases({fresh:true,services:unavailable});assert(stale.stale);assert.match(stale.degraded,/代理连接超时/);
+});
+
+test('Atom fallback accepts the canonical SHA256SUMS asset and legacy .txt checksum names',async()=>{
+  const {listForkReleases}=await import('../lib/update.js');
+  const digest='a'.repeat(64)+' *dsh-purge-merged-1.8.16.tgz\n';
+  const apiFailure={releases:async()=>{throw Error('GitHub API 额度耗尽');},atom:async()=>({tags:['v1.8.16'],error:''})};
+  const canonical=[];
+  const current=await listForkReleases({fresh:true,services:{...apiFailure,readChecksum:async url=>{canonical.push(url);return url.endsWith('/SHA256SUMS')?digest:'';}}});
+  assert.equal(current.error,'');assert.equal(current.rows.length,1);assert.equal(current.rows[0].version,'1.8.16');
+  assert.deepEqual(canonical,['https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.16/SHA256SUMS']);
+  const legacy=[];
+  const old=await listForkReleases({fresh:true,services:{...apiFailure,readChecksum:async url=>{legacy.push(url);return url.endsWith('/SHA256SUMS.txt')?digest:'';}}});
+  assert.equal(old.error,'');assert.equal(old.rows.length,1);
+  assert.deepEqual(legacy,['https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.16/SHA256SUMS','https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.16/SHA256SUMS.txt']);
 });
 
 test('concurrent update contexts keep independent credentials across awaits and redirects',async()=>{
