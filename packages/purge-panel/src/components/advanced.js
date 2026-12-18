@@ -46,36 +46,44 @@ export function HooksDenySection({ onSaved }) {
   };
 
   if (!cfg) return null;
+  const on = cfg.hooksDenyBypass === true;
   return h(
     "div",
-    { className: "dshpp-cr", style: { marginTop: 12 } },
+    { className: "dshpp-hook-settings" },
     h(
       "div",
-      { className: "dshpp-sub" },
-      h("h4", null, t("hooksDeny.title")),
-      noticeNode(notice),
-    ),
-    h(
-      "p",
-      {
-        className: "dshpp-hint",
-        style: { margin: "0 0 4px", color: "var(--dshpp-mute)", fontSize: 12 },
-      },
-      t("hooksDeny.hint"),
-    ),
-    h(
-      "div",
-      { className: "dshpp-cr-row" },
+      { className: "dshpp-hook-copy" },
       h(
-        "label",
-        null,
-        h("input", {
-          type: "checkbox",
-          checked: cfg.hooksDenyBypass === true,
+        "div",
+        { className: "dshpp-hook-heading" },
+        h("h4", null, t("hooksDeny.title")),
+        noticeNode(notice),
+      ),
+      h("p", { className: "dshpp-hint dshpp-hook-hint" }, t("hooksDeny.hint")),
+    ),
+    h(
+      "div",
+      { className: "dshpp-hook-control" },
+      h(
+        "span",
+        {
+          className: "dshpp-hook-state" + (on ? " is-on" : ""),
+          "aria-live": "polite",
+        },
+        on ? "已放行" : "遵循官方",
+      ),
+      h(
+        "button",
+        {
+          type: "button",
+          className: "dshpp-track" + (on ? " is-on" : ""),
+          role: "switch",
+          "aria-checked": on ? "true" : "false",
+          "aria-label": t("hooksDeny.bypass"),
           disabled: busy,
-          onChange: (e) => save(e.target.checked),
-        }),
-        t("hooksDeny.bypass"),
+          onClick: () => save(!on),
+        },
+        h("span", { className: "dshpp-knob" }),
       ),
     ),
   );

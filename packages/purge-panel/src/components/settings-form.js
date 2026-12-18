@@ -974,7 +974,11 @@ export function PurgifySection({
   };
   return h(
     "section",
-    { className: "dshpp-panel", "aria-label": t("purge.title") },
+    {
+      className:
+        "dshpp-panel" + (page === "status" ? " dshpp-status-panel" : ""),
+      "aria-label": t("purge.title"),
+    },
     h(
       "div",
       { hidden: page !== "status" },
@@ -1257,7 +1261,7 @@ export function PurgifySection({
         !scoped &&
         h(
           "details",
-          null,
+          { className: "dshpp-fold dshpp-advanced-details" },
           h("summary", null, "高级选项"),
           h(HooksDenySection, { onSaved: refreshStatus }),
         ),

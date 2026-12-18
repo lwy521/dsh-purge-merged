@@ -1474,3 +1474,1246 @@ label.dshpp-scope-row {
   justify-content: flex-end;
   margin-top: 20px;
 }
+
+/* ── 1.8.16 视觉整理：克制的层次、统一的节奏与更清楚的状态 ─────────────
+   只改面板自身的选择器，不写宿主全局类。所有颜色从前景色或现有强调色
+   派生，深浅主题都保持可读；布局用容器查询，窄栏里自然折行。 */
+.dshpp-page {
+  --pg-accent: #3f6df6;
+  --pg-accent-text: color-mix(in srgb, var(--pg-accent) 72%, var(--dshpp-fg));
+  --pg-ok: color-mix(in srgb, #1fae73 76%, var(--dshpp-fg));
+  --pg-warn: color-mix(in srgb, #e09635 78%, var(--dshpp-fg));
+  --pg-surface: color-mix(in srgb, var(--dshpp-fg) 4%, transparent);
+  --pg-surface-raised: color-mix(in srgb, var(--dshpp-fg) 7%, transparent);
+  --pg-hairline: color-mix(in srgb, var(--dshpp-fg) 11%, transparent);
+  --pg-hairline-strong: color-mix(in srgb, var(--dshpp-fg) 19%, transparent);
+  --pg-radius: 16px;
+  --pg-shadow:
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 4%, transparent) inset,
+    0 10px 28px rgb(0 0 0 / 10%);
+  --dshpp-line: var(--pg-hairline);
+  --dshpp-line-strong: var(--pg-hairline-strong);
+  --dshpp-mute: color-mix(in srgb, var(--dshpp-fg) 66%, transparent);
+  --dshpp-accent: var(--pg-accent);
+  --pg-accent-soft: color-mix(in srgb, var(--pg-accent) 12%, transparent);
+  width: 100%;
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 24px clamp(18px, 2.8%, 34px) 40px;
+}
+.dshpp-detail-settings .dshpp-page {
+  max-width: none;
+}
+
+/* 页头与页签 */
+.dshpp-page .dshpp-page-head {
+  gap: 13px;
+}
+.dshpp-page .dshpp-page-glyph {
+  width: 42px;
+  height: 42px;
+  border-radius: 13px;
+  border-color: color-mix(in srgb, var(--pg-accent) 28%, var(--pg-hairline));
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--pg-accent) 22%, transparent),
+    color-mix(in srgb, var(--pg-accent) 5%, transparent)
+  );
+  color: var(--pg-accent-text);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--dshpp-fg) 9%, transparent) inset;
+}
+.dshpp-page .dshpp-page-title h1 {
+  font-size: 23px;
+  font-weight: 680;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.dshpp-page .dshpp-page-title p {
+  margin-top: 4px;
+  font-size: 13px;
+  color: var(--dshpp-mute);
+}
+.dshpp-page .dshpp-page-ver {
+  border: 0;
+  padding: 2px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--pg-accent-text);
+  background: var(--pg-accent-soft);
+}
+.dshpp-page .dshpp-page-tabs {
+  width: fit-content;
+  max-width: 100%;
+  gap: 3px;
+  margin-top: 16px;
+  padding: 4px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 12px;
+  background: var(--pg-surface);
+}
+.dshpp-page .dshpp-page-tabs button {
+  padding: 7px 14px;
+  min-height: 32px;
+  margin-bottom: 0;
+  border: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 520;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.dshpp-page .dshpp-page-tabs button:hover {
+  background: var(--pg-surface-raised);
+}
+.dshpp-page .dshpp-page-tabs button[aria-selected="true"] {
+  color: var(--pg-accent-text);
+  background: color-mix(in srgb, var(--pg-accent) 14%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--pg-accent) 18%, transparent)
+    inset;
+  font-weight: 620;
+}
+.dshpp-page .dshpp-page-body {
+  padding-top: 16px;
+  gap: 16px;
+}
+.dshpp-page .dshpp-sec {
+  gap: 14px;
+}
+
+/* 卡片、折叠条与表单控件 */
+.dshpp-page .dshpp-card,
+.dshpp-page section.dshpp-panel {
+  border-color: var(--pg-hairline);
+  border-radius: var(--pg-radius);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dshpp-fg) 4.2%, var(--dshpp-bg)),
+    color-mix(in srgb, var(--dshpp-fg) 1.6%, var(--dshpp-bg))
+  );
+  box-shadow: var(--pg-shadow);
+}
+/* 状态页的最外层原来的大边框与内部多张卡片双层嵌套，去掉外壳让每组独立呼吸。 */
+.dshpp-page section.dshpp-status-panel {
+  padding: 0;
+  gap: 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.dshpp-page .dshpp-btn {
+  min-height: 34px;
+  padding: 7px 14px;
+  border-radius: 10px;
+  border-color: var(--pg-hairline-strong);
+  background: var(--pg-surface);
+  font-size: 13px;
+  font-weight: 550;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    color 0.16s ease;
+}
+.dshpp-page .dshpp-btn:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--dshpp-fg) 28%, transparent);
+  background: var(--pg-surface-raised);
+}
+.dshpp-page .dshpp-btn:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pg-accent) 70%, transparent);
+  outline-offset: 2px;
+}
+.dshpp-page .dshpp-btn-tiny {
+  min-height: 30px;
+  padding: 0 12px;
+  border-radius: 9px;
+  font-size: 12px;
+}
+.dshpp-page select {
+  min-height: 36px;
+  padding: 0 30px 0 12px;
+  border-radius: 10px;
+  border-color: var(--pg-hairline-strong);
+  background-color: var(--pg-surface-raised);
+  font-size: 13px;
+}
+.dshpp-page select:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.dshpp-page input[type="checkbox"] {
+  appearance: none;
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1.5px solid var(--pg-hairline-strong);
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--dshpp-fg) 3%, transparent);
+  cursor: pointer;
+  transition:
+    background 0.14s ease,
+    border-color 0.14s ease;
+}
+.dshpp-page input[type="checkbox"]::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background: #fff;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 83% 0, 43% 62%);
+  transform: scale(0);
+  transition: transform 0.12s ease;
+}
+.dshpp-page input[type="checkbox"]:checked {
+  border-color: var(--pg-accent);
+  background: var(--pg-accent);
+}
+.dshpp-page input[type="checkbox"]:checked::before {
+  transform: scale(1);
+}
+.dshpp-page input[type="checkbox"]:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+.dshpp-page .dshpp-check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--dshpp-fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+}
+
+/* 健康度与补丁开关 */
+.dshpp-page .dshpp-health {
+  padding: 20px 22px;
+  border-color: var(--pg-hairline);
+  border-radius: var(--pg-radius);
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--pg-accent) 7%, var(--dshpp-bg)),
+    color-mix(in srgb, var(--dshpp-fg) 2.5%, var(--dshpp-bg)) 55%
+  );
+  box-shadow: var(--pg-shadow);
+}
+.dshpp-page .dshpp-health-big {
+  font-size: 32px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+.dshpp-page .dshpp-health-big small {
+  font-size: 14px;
+  font-weight: 520;
+  letter-spacing: 0;
+}
+.dshpp-page .dshpp-bar {
+  height: 8px;
+  margin: 13px 0 15px;
+  background: color-mix(in srgb, var(--dshpp-fg) 8%, transparent);
+}
+.dshpp-page .dshpp-tiles {
+  gap: 9px;
+}
+.dshpp-page .dshpp-tile {
+  padding: 11px 13px;
+  border-color: var(--pg-hairline);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-fg) 3.5%, transparent);
+}
+.dshpp-page .dshpp-tile-k {
+  font-size: 12px;
+}
+.dshpp-page .dshpp-tile-v {
+  margin-top: 3px;
+  font-size: 20px;
+}
+.dshpp-page .dshpp-switches {
+  gap: 10px;
+}
+.dshpp-page .dshpp-sw {
+  padding: 15px 17px;
+  border-color: var(--pg-hairline);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dshpp-fg) 3.5%, transparent),
+    color-mix(in srgb, var(--dshpp-fg) 1.5%, transparent)
+  );
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+.dshpp-page .dshpp-sw:hover {
+  border-color: var(--pg-hairline-strong);
+}
+.dshpp-page .dshpp-sw.is-on {
+  border-color: color-mix(in srgb, var(--pg-accent) 23%, var(--pg-hairline));
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--pg-accent) 6%, transparent),
+    color-mix(in srgb, var(--dshpp-fg) 2%, transparent) 42%
+  );
+  box-shadow: inset 3px 0 0 var(--pg-accent);
+}
+.dshpp-page .dshpp-sw-t {
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 620;
+}
+.dshpp-page .dshpp-sw-d {
+  margin: 6px 0 9px;
+  max-width: 78ch;
+  color: var(--dshpp-mute);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.dshpp-page .dshpp-track.is-on {
+  background: var(--pg-accent);
+  border-color: var(--pg-accent);
+}
+
+/* 补丁明细与写入流程 */
+.dshpp-page .dshpp-fold.dshpp-patch-details {
+  padding: 0 16px;
+  border-color: var(--pg-hairline);
+  border-radius: 14px;
+  background: var(--pg-surface);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+.dshpp-page .dshpp-fold.dshpp-patch-details:hover {
+  border-color: var(--pg-hairline-strong);
+  background: var(--pg-surface-raised);
+}
+.dshpp-page .dshpp-fold.dshpp-patch-details > summary {
+  padding: 13px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.dshpp-page .dshpp-fold-t {
+  gap: 10px;
+}
+.dshpp-page .dshpp-fold-n {
+  margin-left: auto;
+  padding: 2px 9px;
+  border-radius: 999px;
+  color: var(--dshpp-mute);
+  background: color-mix(in srgb, var(--dshpp-fg) 6%, transparent);
+  font-size: 11.5px;
+  font-weight: 550;
+}
+.dshpp-page .dshpp-flow {
+  margin-top: 0;
+  padding: 18px 20px 16px;
+  border-color: var(--pg-hairline);
+  border-radius: var(--pg-radius);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dshpp-fg) 3.5%, transparent),
+    color-mix(in srgb, var(--dshpp-fg) 1.2%, transparent)
+  );
+}
+.dshpp-page .dshpp-flow h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 13px;
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.dshpp-page .dshpp-flow h4::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pg-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pg-accent) 16%, transparent);
+}
+.dshpp-page .dshpp-steps {
+  gap: 10px;
+}
+.dshpp-page .dshpp-step {
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 14px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.5%, transparent);
+}
+.dshpp-page .dshpp-step-no {
+  width: 26px;
+  height: 26px;
+  border: 0;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--pg-accent) 14%, transparent);
+  color: var(--pg-accent-text);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.dshpp-page .dshpp-step b {
+  margin: 2px 0 4px;
+  font-size: 13.5px;
+  font-weight: 620;
+  letter-spacing: 0.005em;
+}
+.dshpp-page .dshpp-step span {
+  display: block;
+  color: var(--dshpp-mute);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.dshpp-page .dshpp-step .dshpp-step-no {
+  color: var(--pg-accent-text);
+  font-size: 12px;
+}
+.dshpp-page .dshpp-flow-foot {
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px dashed var(--pg-hairline);
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* 运行自检 / 破甲强化段 / 运行证据 */
+.dshpp-page .dshpp-runtime-card {
+  padding: 20px 22px;
+  border-color: var(--pg-hairline);
+  border-radius: var(--pg-radius);
+}
+.dshpp-page .dshpp-eyebrow {
+  color: var(--dshpp-mute);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  line-height: 1.4;
+}
+.dshpp-page .dshpp-runtime-top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-runtime-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  margin-right: auto;
+}
+.dshpp-page .dshpp-runtime-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--pg-ok) 26%, var(--pg-hairline));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--pg-ok) 11%, transparent);
+  color: var(--pg-ok);
+}
+.dshpp-page .dshpp-runtime-mark::before {
+  content: "✓";
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1;
+}
+.dshpp-page .dshpp-runtime-mark.is-bad {
+  border-color: color-mix(in srgb, var(--dshpp-bad) 30%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--dshpp-bad) 11%, transparent);
+  color: var(--dshpp-bad);
+}
+.dshpp-page .dshpp-runtime-mark.is-bad::before {
+  content: "!";
+  font-size: 16px;
+}
+.dshpp-page .dshpp-runtime-mark.is-warn {
+  border-color: color-mix(in srgb, var(--pg-warn) 32%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--pg-warn) 11%, transparent);
+  color: var(--pg-warn);
+}
+.dshpp-page .dshpp-runtime-mark.is-warn::before {
+  content: "!";
+  font-size: 16px;
+}
+.dshpp-page .dshpp-runtime-mark.is-pending {
+  border-color: var(--pg-hairline);
+  background: var(--pg-surface);
+  color: var(--dshpp-mute);
+}
+.dshpp-page .dshpp-runtime-mark.is-pending::before {
+  content: "…";
+  font-size: 15px;
+}
+.dshpp-page .dshpp-runtime-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-runtime-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.dshpp-page .dshpp-runtime-status b {
+  font-weight: 650;
+  letter-spacing: 0.005em;
+}
+.dshpp-page .dshpp-runtime-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.dshpp-page .dshpp-runtime-action {
+  background: color-mix(in srgb, var(--dshpp-fg) 4.5%, transparent);
+  color: var(--dshpp-fg);
+}
+.dshpp-page .dshpp-runtime-layers {
+  order: 2;
+}
+.dshpp-page .dshpp-runtime-actions {
+  order: 3;
+}
+.dshpp-page .dshpp-runtime-layers > summary {
+  padding: 5px 10px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--dshpp-mute);
+  font-size: 12px;
+  line-height: 1.5;
+  transition:
+    color 0.15s ease,
+    background 0.15s ease;
+}
+.dshpp-page .dshpp-runtime-layers > summary:hover {
+  color: var(--dshpp-fg);
+  background: var(--pg-surface-raised);
+}
+.dshpp-page .dshpp-runtime-layers[open] {
+  order: 10;
+  flex-basis: 100%;
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--pg-hairline);
+}
+.dshpp-page .dshpp-runtime-layers[open] > summary {
+  display: inline-flex;
+  margin-bottom: 4px;
+  color: var(--pg-accent-text);
+  background: var(--pg-accent-soft);
+}
+.dshpp-page .dshpp-boost-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 12px;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.8%, transparent);
+}
+.dshpp-page .dshpp-boost-copy {
+  display: flex;
+  align-items: center;
+  flex: 1 1 300px;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-boost-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13.5px;
+  font-weight: 620;
+}
+.dshpp-page .dshpp-boost-desc {
+  color: var(--dshpp-mute);
+  font-size: 12.5px;
+  line-height: 1.5;
+}
+.dshpp-page .dshpp-state-badge {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 999px;
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-state-badge.is-on {
+  border-color: color-mix(in srgb, var(--dshpp-ok) 30%, transparent);
+  background: color-mix(in srgb, var(--dshpp-ok) 9%, transparent);
+  color: var(--dshpp-ok);
+}
+.dshpp-page .dshpp-state-badge.is-off {
+  background: color-mix(in srgb, var(--dshpp-fg) 4%, transparent);
+  color: var(--dshpp-mute);
+}
+.dshpp-page .dshpp-dot.is-off {
+  background: currentColor;
+  opacity: 0.45;
+}
+.dshpp-page .dshpp-evidence {
+  margin-top: 16px;
+  padding-top: 15px;
+  border-top: 1px solid var(--pg-hairline);
+}
+.dshpp-page .dshpp-evidence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.dshpp-page .dshpp-evidence-caption {
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+}
+.dshpp-page .dshpp-checks.dshpp-evidence-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+}
+.dshpp-page .dshpp-check.dshpp-evidence-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.6%, transparent);
+  text-align: left;
+}
+.dshpp-page .dshpp-evidence-item .dshpp-check-name {
+  overflow: visible;
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+  font-weight: 520;
+  line-height: 1.4;
+  text-overflow: clip;
+  white-space: normal;
+}
+.dshpp-page .dshpp-evidence-item .dshpp-check-val {
+  margin-left: 0;
+  color: var(--dshpp-fg);
+  font-size: 12.5px;
+  font-weight: 580;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+  text-align: left;
+  white-space: normal;
+}
+.dshpp-page .dshpp-evidence-note {
+  margin-top: 10px !important;
+  font-size: 12px !important;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-inline-notice {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 9px;
+  background: var(--pg-surface);
+  color: var(--dshpp-mute);
+  font-size: 12.5px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* 维护：更新策略、版本操作、本机备份 */
+.dshpp-page section.dshpp-maint-panel {
+  gap: 16px;
+  padding: 22px 24px;
+  border-color: var(--pg-hairline);
+  border-radius: 18px;
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--pg-accent) 5.5%, var(--dshpp-bg)) 0%,
+    color-mix(in srgb, var(--dshpp-fg) 2%, var(--dshpp-bg)) 34%,
+    var(--dshpp-bg) 100%
+  );
+}
+.dshpp-page .dshpp-maint-head {
+  align-items: center;
+}
+.dshpp-page .dshpp-maint-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-maint-titleline {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+}
+.dshpp-page .dshpp-maint-titleline h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 660;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.dshpp-page .dshpp-maint-ver {
+  gap: 6px;
+  padding: 3px 4px 3px 9px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 999px;
+  background: var(--pg-surface);
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+  font-weight: 520;
+  line-height: 1.3;
+}
+.dshpp-page .dshpp-maint-ver b {
+  padding: 1px 7px;
+  border-color: color-mix(in srgb, var(--dshpp-ok) 28%, transparent);
+  background: color-mix(in srgb, var(--dshpp-ok) 10%, transparent);
+  font-size: 10.5px;
+}
+.dshpp-page .dshpp-channel-summary {
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 9px;
+  background: var(--pg-surface);
+  font-size: 12px !important;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-update-card {
+  padding: 16px 18px;
+  border-color: var(--pg-hairline);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.8%, transparent);
+  box-shadow: none;
+}
+.dshpp-page .dshpp-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  margin-bottom: 12px;
+}
+.dshpp-page .dshpp-subhead h4 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.dshpp-page .dshpp-subhead-note {
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.dshpp-page .dshpp-update-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.dshpp-page .dshpp-update-setting {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 9px 12px;
+  min-width: 0;
+  padding: 11px 12px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-fg) 1.8%, transparent);
+}
+.dshpp-page .dshpp-setting-copy {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-setting-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-left: auto;
+}
+.dshpp-page .dshpp-update-setting select {
+  min-height: 32px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
+}
+.dshpp-page .dshpp-update-setting .dshpp-btn {
+  min-height: 32px;
+  padding: 0 11px;
+  font-size: 12px;
+}
+.dshpp-page .dshpp-setting-state {
+  margin-left: auto;
+  padding: 2px 8px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 999px;
+  color: var(--dshpp-mute);
+  font-size: 11px;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-update-statusline {
+  margin-top: 11px !important;
+  padding-left: 2px;
+  font-size: 12px !important;
+  line-height: 1.65;
+}
+.dshpp-page .dshpp-update-statusline::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-right: 7px;
+  border-radius: 50%;
+  background: var(--pg-accent);
+  vertical-align: 1px;
+}
+.dshpp-page .dshpp-maint-panel [role="alert"] {
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--dshpp-bad) 36%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dshpp-bad) 9%, transparent);
+  color: color-mix(in srgb, var(--dshpp-bad) 72%, var(--dshpp-fg));
+  font-size: 12.5px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-maint-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--pg-hairline);
+}
+.dshpp-page .dshpp-section-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 10px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-section-heading h4 {
+  margin: 0;
+  color: var(--dshpp-fg);
+  font-size: 13.5px;
+  font-weight: 650;
+  line-height: 1.5;
+}
+.dshpp-page .dshpp-section-heading > span {
+  color: var(--dshpp-mute);
+  font-size: 12px;
+  line-height: 1.55;
+}
+.dshpp-page .dshpp-refresh-btn {
+  margin-left: auto;
+}
+.dshpp-page .dshpp-btn.dshpp-btn-soft {
+  border-color: color-mix(in srgb, var(--pg-accent) 35%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--pg-accent) 12%, transparent);
+  color: var(--pg-accent-text);
+  font-weight: 620;
+}
+.dshpp-page .dshpp-btn.dshpp-btn-soft:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--pg-accent) 55%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--pg-accent) 18%, transparent);
+}
+.dshpp-page .dshpp-update-actions {
+  gap: 8px;
+}
+.dshpp-page .dshpp-link-button {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 9px;
+  border-radius: 8px;
+  color: var(--pg-accent-text);
+  font-size: 13px;
+  font-weight: 560;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+.dshpp-page .dshpp-link-button:hover {
+  background: var(--pg-accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.dshpp-page .dshpp-release-picker {
+  gap: 8px;
+}
+.dshpp-page .dshpp-picker-label {
+  color: var(--dshpp-mute);
+  font-size: 12.5px;
+}
+.dshpp-page .dshpp-release-picker select {
+  flex: 1 1 220px;
+  min-width: 160px;
+}
+.dshpp-page .dshpp-backup-tools {
+  gap: 8px;
+}
+.dshpp-page .dshpp-backup-tools select {
+  flex: 1 1 300px;
+  min-width: 190px;
+  height: 36px;
+}
+.dshpp-page .dshpp-backup-tools .dshpp-btn {
+  min-height: 36px;
+}
+.dshpp-page .dshpp-maint-notice {
+  margin: 0;
+  padding: 11px 13px;
+  border: 1px solid color-mix(in srgb, var(--dshpp-ok) 24%, var(--pg-hairline));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-ok) 7%, transparent);
+  color: var(--dshpp-fg);
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.dshpp-page .dshpp-page-foot {
+  margin-top: 24px;
+  padding-top: 15px;
+  border-color: var(--pg-hairline);
+  font-size: 11.5px;
+  letter-spacing: 0.01em;
+}
+
+/* 面板较窄时：证据 2×2、设置并排改单列，操作保持可点面积。 */
+@container purge-page (max-width: 980px) {
+  .dshpp-page .dshpp-checks.dshpp-evidence-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dshpp-page .dshpp-update-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@container purge-page (max-width: 640px) {
+  .dshpp-page .dshpp-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dshpp-page .dshpp-runtime-card,
+  .dshpp-page section.dshpp-maint-panel {
+    padding: 16px;
+  }
+  .dshpp-page .dshpp-runtime-title {
+    flex-basis: 100%;
+  }
+  .dshpp-page .dshpp-runtime-actions {
+    margin-left: auto;
+  }
+  .dshpp-page .dshpp-refresh-btn {
+    margin-left: 0;
+  }
+}
+@container purge-page (max-width: 460px) {
+  .dshpp-page .dshpp-checks.dshpp-evidence-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dshpp-page .dshpp-setting-controls,
+  .dshpp-page .dshpp-setting-state {
+    margin-left: 0;
+  }
+  .dshpp-page .dshpp-backup-tools select,
+  .dshpp-page .dshpp-backup-tools .dshpp-btn {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+}
+
+/* ── 同轮二次打磨：把高级选项纳入同一套卡片语言，并收敛维护区的视觉噪声 ── */
+.dshpp-page .dshpp-fold.dshpp-advanced-details {
+  padding: 0 16px;
+  border-color: var(--pg-hairline);
+  border-radius: 14px;
+  background: var(--pg-surface);
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+.dshpp-page .dshpp-fold.dshpp-advanced-details:hover {
+  border-color: var(--pg-hairline-strong);
+  background: var(--pg-surface-raised);
+}
+.dshpp-page .dshpp-fold.dshpp-advanced-details > summary {
+  padding: 13px 0;
+  color: var(--dshpp-fg);
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.dshpp-page .dshpp-fold.dshpp-advanced-details > summary::before {
+  color: var(--dshpp-mute);
+  font-size: 12px;
+}
+.dshpp-page .dshpp-fold.dshpp-advanced-details[open] {
+  background: linear-gradient(
+    180deg,
+    var(--pg-surface-raised),
+    color-mix(in srgb, var(--dshpp-fg) 2.5%, transparent)
+  );
+}
+.dshpp-page .dshpp-fold.dshpp-advanced-details[open] > summary {
+  margin-bottom: 1px;
+  border-bottom: 1px solid var(--pg-hairline);
+}
+
+/* Hooks 放行：从大段说明文字改成「标题 + 解释 + 状态开关」设置行。 */
+.dshpp-page .dshpp-hook-settings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 24px;
+  padding: 15px 2px 17px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-hook-copy {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-hook-heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px 10px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-hook-heading::before {
+  content: "";
+  flex: none;
+  width: 4px;
+  height: 18px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, var(--pg-accent), #8b5cf6);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pg-accent) 28%, transparent);
+}
+.dshpp-page .dshpp-hook-heading h4 {
+  margin: 0;
+  color: var(--dshpp-fg);
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.5;
+  letter-spacing: 0.005em;
+}
+.dshpp-page .dshpp-hook-heading .dshpp-notice {
+  display: inline-flex;
+  align-items: center;
+  min-height: 22px;
+  margin-left: 2px;
+  padding: 2px 8px;
+  border: 1px solid color-mix(in srgb, var(--dshpp-ok) 26%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dshpp-ok) 8%, transparent);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.dshpp-page .dshpp-hook-heading .dshpp-notice.is-bad {
+  border-color: color-mix(in srgb, var(--dshpp-bad) 28%, transparent);
+  background: color-mix(in srgb, var(--dshpp-bad) 8%, transparent);
+}
+.dshpp-page .dshpp-hook-hint {
+  max-width: 88ch;
+  margin: 7px 0 0 !important;
+  padding-left: 14px;
+  color: var(--dshpp-mute) !important;
+  font-size: 12.5px !important;
+  line-height: 1.75 !important;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-hook-control {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 10px;
+  margin-left: auto;
+  padding: 7px 9px 7px 12px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dshpp-fg) 3%, transparent);
+}
+.dshpp-page .dshpp-hook-state {
+  color: var(--dshpp-mute);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-hook-state.is-on {
+  color: var(--pg-accent-text);
+}
+.dshpp-page .dshpp-hook-control .dshpp-track {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--dshpp-fg) 4%, transparent);
+}
+.dshpp-page .dshpp-hook-control .dshpp-track.is-on {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pg-accent) 12%, transparent);
+}
+
+/* 运行自检是最重要的只读结论：轻微冷色底与柔和状态光晕，和普通卡片拉开一层。 */
+.dshpp-page .dshpp-runtime-card {
+  background: linear-gradient(
+    128deg,
+    color-mix(in srgb, var(--pg-accent) 6.5%, var(--dshpp-bg)) 0%,
+    color-mix(in srgb, var(--dshpp-fg) 2.6%, var(--dshpp-bg)) 42%,
+    color-mix(in srgb, var(--dshpp-fg) 1.4%, var(--dshpp-bg)) 100%
+  );
+}
+.dshpp-page .dshpp-runtime-mark {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--pg-ok) 6%, transparent),
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 9%, transparent) inset;
+}
+.dshpp-page .dshpp-runtime-mark.is-warn {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--pg-warn) 7%, transparent),
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 9%, transparent) inset;
+}
+.dshpp-page .dshpp-runtime-mark.is-bad {
+  box-shadow:
+    0 0 0 4px color-mix(in srgb, var(--dshpp-bad) 7%, transparent),
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 9%, transparent) inset;
+}
+.dshpp-page .dshpp-runtime-mark.is-pending {
+  box-shadow: none;
+}
+.dshpp-page .dshpp-evidence-item {
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+.dshpp-page .dshpp-evidence-item:hover {
+  border-color: var(--pg-hairline-strong);
+  background: color-mix(in srgb, var(--dshpp-fg) 4%, transparent);
+}
+
+/* 维护区头部更平衡：标题占左，通道摘要作为安静的状态元信息靠右。 */
+.dshpp-page .dshpp-maint-head {
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px 20px;
+}
+.dshpp-page .dshpp-channel-summary {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-end;
+  gap: 8px;
+  max-width: 100%;
+  margin: 0;
+  padding: 6px 10px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 9px;
+  background: var(--pg-surface);
+  color: var(--dshpp-mute) !important;
+  font-size: 11.5px !important;
+  font-weight: 500;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-channel-dot {
+  display: inline-block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--pg-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pg-accent) 13%, transparent);
+}
+.dshpp-page section.dshpp-maint-panel {
+  border-color: var(--pg-hairline);
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--pg-accent) 8%, var(--dshpp-bg)) 0%,
+    color-mix(in srgb, var(--dshpp-fg) 2.3%, var(--dshpp-bg)) 36%,
+    var(--dshpp-bg) 100%
+  );
+  box-shadow:
+    var(--pg-shadow),
+    inset 0 1px 0 color-mix(in srgb, var(--pg-accent) 12%, transparent);
+}
+
+/* 告警降低刺眼程度：柔和玫瑰色文字、轻底与独立提示符，长网络错误仍按自然行宽折行。 */
+.dshpp-page .dshpp-maint-panel [role="alert"] {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-color: color-mix(in srgb, var(--dshpp-bad) 28%, transparent);
+  background: color-mix(in srgb, var(--dshpp-bad) 6.5%, transparent);
+  color: color-mix(in srgb, var(--dshpp-bad) 52%, var(--dshpp-mute));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.7;
+}
+.dshpp-page .dshpp-maint-panel [role="alert"]::before {
+  content: "!";
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--dshpp-bad) 15%, transparent);
+  color: color-mix(in srgb, var(--dshpp-bad) 68%, var(--dshpp-fg));
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+}
+
+@container purge-page (max-width: 980px) {
+  .dshpp-page .dshpp-maint-head {
+    align-items: flex-start;
+  }
+  .dshpp-page .dshpp-channel-summary {
+    align-self: flex-start;
+  }
+}
+@container purge-page (max-width: 640px) {
+  .dshpp-page .dshpp-hook-settings {
+    gap: 12px;
+  }
+  .dshpp-page .dshpp-hook-control {
+    margin-left: 14px;
+  }
+}

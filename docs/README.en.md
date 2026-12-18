@@ -11,7 +11,7 @@ A self-hosted add-on for DeepSeek Harness: prompt and configuration management �
 [![GitHub Forks](https://img.shields.io/github/forks/lwy521/dsh-purge-merged?style=flat&logo=github&label=Forks)](https://github.com/lwy521/dsh-purge-merged/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/lwy521/dsh-purge-merged)
 
-Current version 1.8.15 · supports **DSH Desktop 0.3.0-rc.4** · [0.3.0-rc.1 / rc.2 / rc.3 / rc.4 compatibility](compatibility.md)
+Current version 1.8.16 · supports **DSH Desktop 0.3.0-rc.4** · [0.3.0-rc.1 / rc.2 / rc.3 / rc.4 compatibility](compatibility.md)
 
 **Original project and author:** independently maintained from [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). The original repository is available again. Original attribution, copyright and the MIT license are retained; this community distribution is not an official upstream release.
 
@@ -85,7 +85,7 @@ Leave the npm registry at its working value. If pnpm requests `github.com/…/ya
 - CLI/Web users who already have `dsh` on PATH and use the `web` profile can use the official command below. Desktop users should not download another npx host to install into their existing desktop profile.
 
 ```sh
-dsh plugin --profile web add "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.15/dsh-purge-merged-1.8.15.tgz"
+dsh plugin --profile web add "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.16/dsh-purge-merged-1.8.16.tgz"
 ```
 
 Use the actual instance's profile and `DSH_HOME`. This project distributes via GitHub; do not substitute bare npm package names. The official command does not run our extra Release SHA256 check, migration snapshot or rollback wrapper.
@@ -116,7 +116,7 @@ Quit and reopen DSH manually after each action. A partial restore reports the fi
 
 On the development branch, the Purge composer undo button, setting, and slash command are retired. Legacy HTTP calls, draft restoration and existing conversation history remain supported. Use the undo entry supplied by your host or a separate plugin when available.
 
-1.8.15 maintains a self-published fork on top of 1.8.14's full source, build and test tree: update checks, install URLs and legacy source migration now point to `lwy521/dsh-purge-merged`; routine per-turn diagnostic writes are gated by default, and structured compatibility values are emitted as single-line JSON. It retains the DSH 0.3.0-rc.4 support introduced in 1.8.13 and the status, probe and file-safety fixes from 1.8.14. [Release notes](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.15).
+1.8.16 polishes the Purge panel in two passes on top of 1.8.15: a calmer, centered layout with unified cards, layered runtime evidence, grouped maintenance controls, and an Advanced options area with a clear Hooks bypass switch. Existing interfaces, host patches, configuration semantics and DSH Desktop 0.3.0-rc.4 support remain unchanged. [Release notes](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.16).
 
 Two separate preferences (check / install), default check-only every six hours. Installing never restarts the app — you decide when to reopen it.
 
@@ -124,7 +124,7 @@ Two separate preferences (check / install), default check-only every six hours. 
 
 Historical macOS tests on 0.2.2-rc.2 found no patch drift. Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired.
 
-Plugin `dsh-purge-merged` 1.8.15 · verified on DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Plugin `dsh-purge-merged` 1.8.16 · verified on DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Troubleshooting
 

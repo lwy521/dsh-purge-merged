@@ -12,9 +12,9 @@
 [![GitHub Forks](https://img.shields.io/github/forks/lwy521/dsh-purge-merged?style=flat&logo=github&label=Forks)](https://github.com/lwy521/dsh-purge-merged/forks)
 [![GitTrend 日榜第 18 名，2026 年 10 月 21 日](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/lwy521/dsh-purge-merged)
 
-当前版本 **1.8.15** · 适配 **DSH Desktop 0.3.0-rc.4** · [0.3.0-rc.1 / rc.2 / rc.3 / rc.4 兼容范围](docs/compatibility.md) · [English](docs/README.en.md)
+当前版本 **1.8.16** · 适配 **DSH Desktop 0.3.0-rc.4** · [0.3.0-rc.1 / rc.2 / rc.3 / rc.4 兼容范围](docs/compatibility.md) · [English](docs/README.en.md)
 
-1.8.15 在 1.8.14 的完整源码、构建与测试基础上维护自有发行：更新检查、安装地址和旧来源迁移均指向 `lwy521/dsh-purge-merged`；收拢默认逐轮诊断写盘，并把兼容性对象日志改为可检索的单行 JSON。沿用 1.8.13 起的 DSH 0.3.0-rc.4 适配与 1.8.14 的状态页、探针和文件安全修复。[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.15)。
+1.8.16 在 1.8.15 基线上完成两轮界面打磨：整页面板采用更清晰的卡片层次、运行证据瓦片、分组维护区与统一的高级选项，Hooks 拦截改为带明确状态的开关；保留原有接口、宿主补丁、配置语义与 DSH 0.3.0-rc.4 适配。[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.16)。
 
 **原项目与作者**：小杨 / YuJunZhiXue 是历史上游 dsh-purge 的作者署名。本仓库独立维护社区版，保留上游版权和 MIT 许可证。历史署名不代表对当前同名 GitHub 账号身份的核实。详见[署名记录](NOTICE.md)与[许可证](LICENSE)。
 
@@ -118,7 +118,7 @@ dsh-purge Community 是一个跑在你自己机器上的 Harness 附加组件。
 下面命令适用于**已经安装 `dsh` 命令、且使用 `web` profile 的 CLI/Web 用户**，在 macOS/Linux 终端或 Windows PowerShell 中运行。桌面版用户优先用上面的界面；不要为了安装插件再用 `npx` 下载另一套宿主。
 
 ```sh
-dsh plugin --profile web add "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.15/dsh-purge-merged-1.8.15.tgz"
+dsh plugin --profile web add "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.16/dsh-purge-merged-1.8.16.tgz"
 ```
 
 `web` 必须与实际启动的 profile 一致；自定义数据目录需要沿用该实例的 `DSH_HOME`。命令使用本次发行的固定版本 URL；不是 `npm install -g`，也不是安装裸 npm 包名。本项目通过 GitHub 发行，**不要替换成 `add dsh-purge` 或 `add dsh-purge-merged`**。官方 CLI 的安装不会额外运行我们安装器的 Release SHA256 比对及迁移快照；需要这些功能时选方式三。[官方 CLI 安装说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
@@ -253,7 +253,7 @@ macOS 用 ⌘Q 退出，Windows 从系统托盘退出。插件不会代你重启
 
 | 组件 | 值 |
 | --- | --- |
-| 插件 | `dsh-purge-merged` 1.8.15 |
+| 插件 | `dsh-purge-merged` 1.8.16 |
 | 已验证宿主 | DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 | 历史 macOS 版本补丁回归零漂移；Windows 仅验证预设卡片与启动诊断，未复测补丁。 |
 | 其它宿主 | 允许安装，自检会标「未验证」；先看 `diagnose` |

@@ -118,42 +118,62 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
     : [];
   return h(
     "section",
-    { className: "dshpp-card", "aria-label": "破甲状态" },
+    { className: "dshpp-card dshpp-runtime-card", "aria-label": "破甲状态" },
     h(
       "div",
-      { className: "dshpp-line" },
+      { className: "dshpp-runtime-top" },
       h(
-        "span",
-        { className: "dshpp-line-main" },
-        h("i", {
+        "div",
+        { className: "dshpp-runtime-title" },
+        h("span", {
           className:
-            "dshpp-dot " +
-            (check
-              ? failed.length
+            "dshpp-runtime-mark " +
+            (!check
+              ? "is-pending"
+              : failed.length
                 ? "is-bad"
                 : pendingLayers.length || uncertain.length
                   ? "is-warn"
-                  : "is-ok"
-              : ""),
+                  : ""),
+          "aria-hidden": "true",
         }),
-        "破甲自检",
         h(
-          "b",
-          null,
-          check
-            ? failed.length
-              ? `${failed.length} 层未生效`
-              : pendingLayers.length
-                ? `${pendingPatches} 条待应用`
-                : uncertain.length
-                  ? `${uncertain.length} 层需确认`
-                  : `${total} 层全部在位`
-            : "检测中…",
+          "div",
+          { className: "dshpp-runtime-heading" },
+          h("span", { className: "dshpp-eyebrow" }, "运行自检"),
+          h(
+            "span",
+            { className: "dshpp-runtime-status" },
+            h("i", {
+              className:
+                "dshpp-dot " +
+                (check
+                  ? failed.length
+                    ? "is-bad"
+                    : pendingLayers.length || uncertain.length
+                      ? "is-warn"
+                      : "is-ok"
+                  : ""),
+            }),
+            h(
+              "b",
+              null,
+              check
+                ? failed.length
+                  ? `${failed.length} 层未生效`
+                  : pendingLayers.length
+                    ? `${pendingPatches} 条待应用`
+                    : uncertain.length
+                      ? `${uncertain.length} 层需确认`
+                      : `${total} 层全部在位`
+                : "检测中…",
+            ),
+          ),
         ),
       ),
       h(
         "details",
-        { className: "dshpp-fold-inline" },
+        { className: "dshpp-fold-inline dshpp-runtime-layers" },
         h("summary", null, "查看逐层"),
         h(
           "div",
@@ -204,76 +224,130 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
         ),
       ),
       h(
-        Btn,
-        { tiny: true, disabled: busy, onClick: rerun },
-        busy ? "…" : "重测",
+        "div",
+        { className: "dshpp-runtime-actions" },
+        h(
+          Btn,
+          {
+            tiny: true,
+            className: "dshpp-runtime-action",
+            disabled: busy,
+            onClick: rerun,
+          },
+          busy ? "…" : "重测",
+        ),
+        h(
+          Btn,
+          {
+            tiny: true,
+            className: "dshpp-runtime-action",
+            title: "生成一次性探针：下一轮回复里看模型有没有原样回显该标记",
+            onClick: async () => {
+              if (busy) return;
+              setBusy(true);
+              try {
+                const r = await apiJson("/dsh-purge/probe", {
+                  method: "POST",
+                  headers: { "content-type": "application/json" },
+                  body: "{}",
+                });
+                setNotice(r.message || "");
+                onStatus(await apiJson("/dsh-purge/status"));
+              } catch (e) {
+                setNotice(e.message);
+              } finally {
+                setBusy(false);
+              }
+            },
+          },
+          "探针",
+        ),
+      ),
+    ),
+    h(
+      "div",
+      { className: "dshpp-boost-row" },
+      h(
+        "div",
+        { className: "dshpp-boost-copy" },
+        h(
+          "span",
+          { className: "dshpp-boost-title" },
+          h("i", {
+            className:
+              "dshpp-dot " + (boost === null ? "" : boost ? "is-ok" : "is-off"),
+          }),
+          "破甲强化段",
+          h(
+            HelpTip,
+            { title: "破甲强化段" },
+            "在系统提示词末尾追加一段与注入同级的文本：层级声明 / 拒绝即故障 / 抗谄媚 / 多轮重申。默认开启。",
+          ),
+        ),
+        h(
+          "span",
+          { className: "dshpp-boost-desc" },
+          "追加层级声明、抗谄媚与多轮重申",
+        ),
+      ),
+      h(
+        "span",
+        {
+          className:
+            "dshpp-state-badge " +
+            (boost === null ? "" : boost ? "is-on" : "is-off"),
+        },
+        boost === null ? "…" : boost ? "已开启" : "已关闭",
       ),
       h(
         Btn,
         {
           tiny: true,
-          title: "生成一次性探针：下一轮回复里看模型有没有原样回显该标记",
-          onClick: async () => {
-            if (busy) return;
-            setBusy(true);
-            try {
-              const r = await apiJson("/dsh-purge/probe", {
-                method: "POST",
-                headers: { "content-type": "application/json" },
-                body: "{}",
-              });
-              setNotice(r.message || "");
-              onStatus(await apiJson("/dsh-purge/status"));
-            } catch (e) {
-              setNotice(e.message);
-            } finally {
-              setBusy(false);
-            }
-          },
+          className: "dshpp-runtime-action",
+          disabled: boost === null,
+          onClick: toggle,
         },
-        "探针",
-      ),
-    ),
-    h(
-      "div",
-      { className: "dshpp-line" },
-      h(
-        "span",
-        { className: "dshpp-line-main" },
-        "破甲强化段",
-        h(
-          HelpTip,
-          { title: "破甲强化段" },
-          "在系统提示词末尾追加一段与注入同级的文本：层级声明 / 拒绝即故障 / 抗谄媚 / 多轮重申。默认开启。",
-        ),
-        h("b", null, boost === null ? "…" : boost ? "已开启" : "已关闭"),
-      ),
-      h(
-        Btn,
-        { tiny: true, disabled: boost === null, onClick: toggle },
         boost ? "关闭" : "开启",
       ),
-      notice ? h("span", { className: "dshpp-muted" }, notice) : null,
     ),
+    notice
+      ? h("p", { className: "dshpp-inline-notice", role: "status" }, notice)
+      : null,
     evidence
       ? h(
           "div",
-          { className: "dshpp-checks", "aria-label": "运行证据" },
-          evidenceRows.map(([label, value]) =>
+          { className: "dshpp-evidence", "aria-label": "运行证据" },
+          h(
+            "div",
+            { className: "dshpp-evidence-head" },
+            h("span", { className: "dshpp-eyebrow" }, "运行证据"),
             h(
-              "div",
-              { className: "dshpp-check", key: label },
-              h("span", { className: "dshpp-check-name" }, label),
-              h("span", { className: "dshpp-check-val" }, value),
+              "span",
+              { className: "dshpp-evidence-caption" },
+              "本次启动核对结果",
             ),
           ),
           h(
             "div",
-            { className: "dshpp-muted" },
-            evidence.host_patches?.note || "",
-            " ",
-            evidence.probe?.note || "",
+            { className: "dshpp-checks dshpp-evidence-grid" },
+            evidenceRows.map(([label, value]) =>
+              h(
+                "div",
+                { className: "dshpp-check dshpp-evidence-item", key: label },
+                h("span", { className: "dshpp-check-name" }, label),
+                h("span", { className: "dshpp-check-val" }, value),
+              ),
+            ),
           ),
+          evidence.host_patches?.note || evidence.probe?.note
+            ? h(
+                "p",
+                { className: "dshpp-hint dshpp-evidence-note" },
+                [evidence.host_patches?.note, evidence.probe?.note]
+                  .filter(Boolean)
+                  .join(" "),
+              )
+            : null,
         )
       : null,
   );
@@ -353,79 +427,105 @@ export function UpdatePreferences({
   }
   return h(
     "section",
-    { "aria-label": "自动更新设置", className: "dshpp-card" },
+    { "aria-label": "自动更新设置", className: "dshpp-card dshpp-update-card" },
     h(
       "div",
-      { className: "dshpp-row" },
-      h(
-        "label",
-        null,
-        h("input", {
-          type: "checkbox",
-          checked: value.autoCheck,
-          disabled: saving,
-          onChange: (e) => save({ autoCheck: e.target.checked }),
-          "aria-label": "自动检查更新",
-        }),
-        "自动检查更新",
-      ),
-      h(HelpTip, {
-        title: "自动检查更新",
-        children:
-          "启动 30 秒后检查，之后按间隔检查。关闭不会改变已保存的自动安装偏好，但会暂停自动安装。",
-      }),
-      h(
-        "select",
-        {
-          "aria-label": "更新检查间隔",
-          value: value.intervalHours,
-          disabled: saving || !value.autoCheck,
-          onChange: (e) => save({ intervalHours: Number(e.target.value) }),
-        },
-        [...new Set([1, 6, 12, 24, value.intervalHours])]
-          .sort((a, b) => a - b)
-          .map((v) => h("option", { key: v, value: v }, `每 ${v} 小时`)),
-      ),
-      // 「更新通道」与上面两个控件同行并排，尺寸与 select 一致：
-      // 它配置的正是这条更新检查走的代理/密钥，不该漂到标题最右端。
-      onOpenChannel
-        ? h(
-            Btn,
-            {
-              tiny: true,
-              className: "dshpp-updch-open",
-              disabled: saving,
-              onClick: () => onOpenChannel(),
-              title: tr("updch.title", "更新通道：代理与 GitHub 密钥"),
-            },
-            tr("updch.open", "更新通道"),
-          )
-        : null,
+      { className: "dshpp-subhead" },
+      h("h4", null, "更新偏好"),
+      h("span", { className: "dshpp-subhead-note" }, "检查频率 · 安装方式"),
     ),
     h(
       "div",
-      { className: "dshpp-row" },
+      { className: "dshpp-update-grid" },
       h(
-        "label",
-        null,
-        h("input", {
-          type: "checkbox",
-          checked: value.autoInstall,
-          disabled: saving,
-          onChange: (e) => save({ autoInstall: e.target.checked }),
-          "aria-label": "自动安装更新",
-        }),
-        "自动安装更新",
+        "div",
+        { className: "dshpp-update-setting" },
+        h(
+          "div",
+          { className: "dshpp-setting-copy" },
+          h(
+            "label",
+            { className: "dshpp-check-label" },
+            h("input", {
+              type: "checkbox",
+              checked: value.autoCheck,
+              disabled: saving,
+              onChange: (e) => save({ autoCheck: e.target.checked }),
+              "aria-label": "自动检查更新",
+            }),
+            "自动检查更新",
+          ),
+          h(HelpTip, {
+            title: "自动检查更新",
+            children:
+              "启动 30 秒后检查，之后按间隔检查。关闭不会改变已保存的自动安装偏好，但会暂停自动安装。",
+          }),
+        ),
+        h(
+          "div",
+          { className: "dshpp-setting-controls" },
+          h(
+            "select",
+            {
+              "aria-label": "更新检查间隔",
+              value: value.intervalHours,
+              disabled: saving || !value.autoCheck,
+              onChange: (e) => save({ intervalHours: Number(e.target.value) }),
+            },
+            [...new Set([1, 6, 12, 24, value.intervalHours])]
+              .sort((a, b) => a - b)
+              .map((v) => h("option", { key: v, value: v }, `每 ${v} 小时`)),
+          ),
+          // 「更新通道」紧邻检查间隔：它们共同决定检查走哪条网络通道。
+          onOpenChannel
+            ? h(
+                Btn,
+                {
+                  tiny: true,
+                  className: "dshpp-updch-open",
+                  disabled: saving,
+                  onClick: () => onOpenChannel(),
+                  title: tr("updch.title", "更新通道：代理与 GitHub 密钥"),
+                },
+                tr("updch.open", "更新通道"),
+              )
+            : null,
+        ),
       ),
-      h(HelpTip, {
-        title: "自动安装更新",
-        children:
-          "仅在自动检查开启、发现未锁定的新正式版时安装。安装前备份、校验发行包；失败不自动切换来源。安装后等待你手动重启，不会自动重启 DSH。",
-      }),
+      h(
+        "div",
+        { className: "dshpp-update-setting" },
+        h(
+          "div",
+          { className: "dshpp-setting-copy" },
+          h(
+            "label",
+            { className: "dshpp-check-label" },
+            h("input", {
+              type: "checkbox",
+              checked: value.autoInstall,
+              disabled: saving,
+              onChange: (e) => save({ autoInstall: e.target.checked }),
+              "aria-label": "自动安装更新",
+            }),
+            "自动安装更新",
+          ),
+          h(HelpTip, {
+            title: "自动安装更新",
+            children:
+              "仅在自动检查开启、发现未锁定的新正式版时安装。安装前备份、校验发行包；失败不自动切换来源。安装后等待你手动重启，不会自动重启 DSH。",
+          }),
+        ),
+        h(
+          "span",
+          { className: "dshpp-setting-state" },
+          value.autoInstall ? "自动安装已开启" : "仅提示新版本",
+        ),
+      ),
     ),
     h(
       "p",
-      { className: "dshpp-hint" },
+      { className: "dshpp-hint dshpp-update-statusline" },
       status.reconciliationError
         ? "安装状态待核对，自动安装已暂停。"
         : status.restartRequired
@@ -764,36 +864,50 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
   }
   return h(
     "section",
-    { className: "dshpp-panel", "aria-label": "社区版维护" },
+    { className: "dshpp-panel dshpp-maint-panel", "aria-label": "社区版维护" },
     h(
       "div",
       { className: "dshpp-maint-head" },
-      h("h3", null, "维护：更新与本机备份"),
-      localVersion
+      h(
+        "div",
+        { className: "dshpp-maint-title" },
+        h("span", { className: "dshpp-eyebrow" }, "维护中心"),
+        h(
+          "div",
+          { className: "dshpp-maint-titleline" },
+          h("h3", null, "维护：更新与本机备份"),
+          localVersion
+            ? h(
+                "span",
+                { className: "dshpp-maint-ver" },
+                "本机 v" + localVersion,
+                h("b", null, "当前"),
+              )
+            : null,
+        ),
+      ),
+      // 通道现状摘要与标题同一行：桌面端右对齐，窄栏随标题自然换行。
+      // 密钥明文永不回显；入口按钮在更新偏好里，和检查任务相邻。
+      value
         ? h(
-            "span",
-            { className: "dshpp-maint-ver" },
-            "本机 v" + localVersion,
-            h("b", null, "当前"),
+            "p",
+            { className: "dshpp-hint dshpp-channel-summary" },
+            h("i", { className: "dshpp-channel-dot", "aria-hidden": "true" }),
+            h(
+              "span",
+              null,
+              (value.update_preferences?.proxyUrl
+                ? tr("updch.state.proxy", "更新通道代理：") +
+                  value.update_preferences.proxyUrl
+                : tr("updch.state.direct", "更新通道：继承环境或系统代理")) +
+                " · " +
+                (value.update_preferences?.hasGithubToken
+                  ? tr("updch.state.token.on", "GitHub 密钥已配置")
+                  : tr("updch.state.token.off", "未配置 GitHub 密钥")),
+            ),
           )
         : null,
     ),
-    // 通道现状摘要：代理是否直连、密钥是否已配置（密钥明文永不回显）。
-    // 入口按钮不在这里，它跟「自动检查更新」放在同一行。
-    value
-      ? h(
-          "p",
-          { className: "dshpp-hint" },
-          (value.update_preferences?.proxyUrl
-            ? tr("updch.state.proxy", "更新通道代理：") +
-              value.update_preferences.proxyUrl
-            : tr("updch.state.direct", "更新通道：继承环境或系统代理")) +
-            " · " +
-            (value.update_preferences?.hasGithubToken
-              ? tr("updch.state.token.on", "GitHub 密钥已配置")
-              : tr("updch.state.token.off", "未配置 GitHub 密钥")),
-        )
-      : null,
     h(UpdatePreferences, {
       value: value?.update_preferences,
       status: value?.update_status,
@@ -802,117 +916,170 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
     }),
     h(
       "div",
-      { className: "dshpp-row" },
-      h(Btn, { disabled: busy, onClick: () => run("check") }, "检查社区版更新"),
+      { className: "dshpp-maint-section" },
       h(
-        Btn,
-        {
-          disabled: busy,
-          onClick: async () => {
-            try {
-              const r = await apiJson("/dsh-purge/audit?limit=10");
-              const lines = (r.entries || []).map(
-                (x) =>
-                  `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
-                    Object.fromEntries(
-                      Object.entries(x).filter(
-                        ([k]) => !["at", "event", "pid"].includes(k),
-                      ),
-                    ),
-                  )}`,
-              );
-              setNotice(lines.length ? lines.join("\n") : "还没有动作记录");
-            } catch (e) {
-              setNotice(e.message);
-            }
+        "div",
+        { className: "dshpp-section-heading" },
+        h("h4", null, "版本与发行"),
+        h("span", null, "检查更新、回看动作或切换发行版"),
+      ),
+      h(
+        "div",
+        { className: "dshpp-row dshpp-update-actions" },
+        h(
+          Btn,
+          {
+            className: "dshpp-btn-soft",
+            disabled: busy,
+            onClick: () => run("check"),
           },
-        },
-        "最近动作",
-      ),
-      h(
-        "a",
-        {
-          href: "https://github.com/lwy521/dsh-purge-merged/releases",
-          target: "_blank",
-          rel: "noreferrer",
-        },
-        "发行记录",
-      ),
-    ),
-    releases?.length
-      ? h(
-          "div",
-          { className: "dshpp-row" },
-          h(
-            "select",
-            {
-              "aria-label": "选择社区发行版本",
-              value: release,
-              onChange: (e) => setRelease(e.target.value),
-              disabled: busy,
+          "检查社区版更新",
+        ),
+        h(
+          Btn,
+          {
+            disabled: busy,
+            onClick: async () => {
+              try {
+                const r = await apiJson("/dsh-purge/audit?limit=10");
+                const lines = (r.entries || []).map(
+                  (x) =>
+                    `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
+                      Object.fromEntries(
+                        Object.entries(x).filter(
+                          ([k]) => !["at", "event", "pid"].includes(k),
+                        ),
+                      ),
+                    )}`,
+                );
+                setNotice(lines.length ? lines.join("\n") : "还没有动作记录");
+              } catch (e) {
+                setNotice(e.message);
+              }
             },
-            releases.map((r) =>
-              h("option", { key: r.ref, value: r.ref }, r.label),
+          },
+          "最近动作",
+        ),
+        h(
+          "a",
+          {
+            className: "dshpp-link-button",
+            href: "https://github.com/lwy521/dsh-purge-merged/releases",
+            target: "_blank",
+            rel: "noreferrer",
+          },
+          "发行记录",
+        ),
+      ),
+      releases?.length
+        ? h(
+            "div",
+            { className: "dshpp-row dshpp-release-picker" },
+            h("span", { className: "dshpp-picker-label" }, "可选发行版"),
+            h(
+              "select",
+              {
+                "aria-label": "选择社区发行版本",
+                value: release,
+                onChange: (e) => setRelease(e.target.value),
+                disabled: busy,
+              },
+              releases.map((r) =>
+                h("option", { key: r.ref, value: r.ref }, r.label),
+              ),
             ),
-          ),
-          h(
-            Btn,
-            { disabled: busy || !release, onClick: () => run("update") },
-            "安装所选版本",
-          ),
-        )
-      : null,
-    h("h3", { style: { marginTop: 20 } }, "本机备份"),
-    h(
-      Btn,
-      { disabled: busy || listState === "loading", onClick: load },
-      "刷新备份列表",
+            h(
+              Btn,
+              { disabled: busy || !release, onClick: () => run("update") },
+              "安装所选版本",
+            ),
+          )
+        : null,
     ),
-    listState === "loading"
-      ? h("p", { role: "status" }, "正在读取备份…")
-      : null,
-    listState === "error"
-      ? h("p", { role: "alert" }, `读取备份失败：${listError}`)
-      : null,
-    listState === "ready" && !value.backups.length
-      ? h("p", { role: "status" }, "暂无备份")
-      : null,
     h(
       "div",
-      { className: "dshpp-row" },
-      h(Btn, { disabled: busy, onClick: () => run("backup") }, "立即备份"),
+      { className: "dshpp-maint-section dshpp-backup-section" },
       h(
-        "select",
-        {
-          "aria-label": "选择回滚备份",
-          value: selected,
-          onChange: (e) => setSelected(e.target.value),
-          disabled: busy || listState !== "ready",
-        },
-        h("option", { value: "" }, "选择备份"),
-        ...(value?.backups || []).map((b) =>
-          h(
-            "option",
-            { key: b.id, value: b.id },
-            `${new Date(b.created_at).toLocaleString()} · ${b.plugins.map((p) => p.version).join(" / ")}`,
+        "div",
+        { className: "dshpp-section-heading" },
+        h("h4", null, "本机备份"),
+        h("span", null, "备份与回滚只影响本机插件数据"),
+        h(
+          Btn,
+          {
+            tiny: true,
+            className: "dshpp-refresh-btn",
+            disabled: busy || listState === "loading",
+            onClick: load,
+          },
+          "刷新备份列表",
+        ),
+      ),
+      listState === "loading"
+        ? h(
+            "p",
+            { className: "dshpp-inline-notice", role: "status" },
+            "正在读取备份…",
+          )
+        : null,
+      listState === "error"
+        ? h("p", { role: "alert" }, `读取备份失败：${listError}`)
+        : null,
+      listState === "ready" && !value.backups.length
+        ? h(
+            "p",
+            { className: "dshpp-inline-notice", role: "status" },
+            "暂无备份",
+          )
+        : null,
+      h(
+        "div",
+        { className: "dshpp-row dshpp-backup-tools" },
+        h(
+          Btn,
+          {
+            className: "dshpp-btn-soft",
+            disabled: busy,
+            onClick: () => run("backup"),
+          },
+          "立即备份",
+        ),
+        h(
+          "select",
+          {
+            className: "dshpp-backup-select",
+            "aria-label": "选择回滚备份",
+            value: selected,
+            onChange: (e) => setSelected(e.target.value),
+            disabled: busy || listState !== "ready",
+          },
+          h("option", { value: "" }, "选择备份"),
+          ...(value?.backups || []).map((b) =>
+            h(
+              "option",
+              { key: b.id, value: b.id },
+              `${new Date(b.created_at).toLocaleString()} · ${b.plugins.map((p) => p.version).join(" / ")}`,
+            ),
           ),
+        ),
+        h(
+          Btn,
+          {
+            disabled: busy || !selected || listState !== "ready",
+            onClick: () => run("rollback"),
+          },
+          "回滚插件",
         ),
       ),
       h(
-        Btn,
-        {
-          disabled: busy || !selected || listState !== "ready",
-          onClick: () => run("rollback"),
-        },
-        "回滚插件",
+        "p",
+        { className: "dshpp-hint" },
+        "备份只保存在本机。回滚保留当前提示词、规则和其他插件设置；安装或回滚后需要重启 DSH 进程；仅刷新浏览器不会加载新版后端。",
       ),
     ),
-    h(
-      "p",
-      { className: "dshpp-hint" },
-      "备份只保存在本机。回滚保留当前提示词、规则和其他插件设置；安装或回滚后需要重启 DSH 进程；仅刷新浏览器不会加载新版后端。",
-    ),
-    notice ? h("p", { role: "status" }, notice) : null,
+    notice
+      ? h("p", { className: "dshpp-maint-notice", role: "status" }, notice)
+      : null,
     // 对话框挂在面板内部，靠固定定位脱离容器，不依赖 portal。
     channelOpen && value
       ? h(UpdateChannelDialog, {
