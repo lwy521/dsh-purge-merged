@@ -204,11 +204,16 @@
         toolName: subagent
         modelSelectionSettings: true
         backgroundMode: continuable
-        # 只保留一层委派：子代理是叶子执行者，不再往下一层 spawn（默认 3 层太深，白吃并发与上下文）。
-        # 以前这里还写 toolFilter.deny（subagent_fork / workflow / ralph），但 dsh-tool-subagent 早已不接受
-        # toolFilter，presets-plugin 会把它迁移成额外的「无限制模式 · 子任务」预设卡，等于一个能力出三张卡。
-        # 现在改用原生 maxDepth 约束，父会话工具面保持完整，预设只注册一张。
+        # 子智能体是角色执行者（信息收集/资产梳理/漏洞发现/漏洞利用/内网渗透），**必须是叶子节点**：
+        # 由 presets-plugin 将以下旧策略转换为原生子预设；父会话仍有完整工具。
+        # 子会话排除 subagent_fork / workflow / ralph；spawn 自身保留，由 maxDepth 限制。
+        # maxDepth 同时收成 1 作为二道保险（默认 3 层太深，会白吃并发预算与上下文）。
         maxDepth: 1
+        toolFilter:
+          deny:
+            - subagent_fork
+            - workflow
+            - ralph
 
     # Fork omits model selection so provider/model stay equal to the parent and
     # the inherited history remains eligible for KV Cache reuse. This preset

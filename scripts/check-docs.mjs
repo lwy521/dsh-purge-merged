@@ -12,6 +12,15 @@ const readmeEn = read("docs/README.en.md");
 const agents = read("AGENTS.md");
 
 const problems = [];
+const lock = JSON.parse(read("package-lock.json"));
+if (lock.version !== version || lock.packages?.[""]?.version !== version)
+  problems.push("package-lock.json 两处根包版本须与 package.json 一致");
+const releaseSummary = `docs/releases/${version}.md`;
+if (!fs.existsSync(releaseSummary)) {
+  problems.push(`${releaseSummary} 缺少本版发行摘要`);
+} else if (fs.statSync(releaseSummary).size > 8 * 1024) {
+  problems.push(`${releaseSummary} 超过 8 KiB。请保留本版变化和已知限制，将详细记录改为链接。`);
+}
 if (read("README.zh-CN.md") !== readme) problems.push("README.zh-CN.md 必须与 README.md 保持一致");
 for (const file of ["docs/MAINTENANCE.md", "docs/INSTALLATION.md"]) {
   if (!read(file).includes(`当前版本 **${version}**`)) problems.push(`${file} 当前版本未同步到 ${version}`);
@@ -28,7 +37,7 @@ if (notesFirst !== `# ${version}`) {
 if (!readme.includes(`**${version}**`)) {
   problems.push(`README.md 首屏缺少版本号 **${version}**`);
 }
-if (!readme.includes("raw.githubusercontent.com/kingcharleslzy-ai/dsh-purge/master/scripts/install.sh")) {
+if (!readme.includes("raw.githubusercontent.com/lwy521/dsh-purge-merged/master/scripts/install.sh")) {
   problems.push("README.md 缺少安装器下载命令");
 }
 if (!readmeEn.includes(`Current version ${version}`)) {
@@ -46,7 +55,7 @@ if (!hostLine) problems.push("README.md 缺少「适配 DSH Desktop …」的版
 // Copyable release commands must move with the package version, not retain an old TGZ.
 for (const file of ["README.md", "docs/README.en.md"]) {
   const doc = read(file);
-  const links = [...doc.matchAll(/releases\/download\/v([0-9][0-9A-Za-z.\-]*)\/dsh-purge-merged-([0-9][0-9A-Za-z.\-]*)\.tgz/g)];
+  const links = [...doc.matchAll(/releases\/download\/v([0-9.]+)\/dsh-purge-merged-([0-9.]+)\.tgz/g)];
   if (!links.length) problems.push(`${file} 缺少固定版本的官方 CLI 安装来源`);
   for (const [, tag, archive] of links) if (tag !== version || archive !== version)
     problems.push(`${file} CLI 安装链接版本必须为 ${version}`);

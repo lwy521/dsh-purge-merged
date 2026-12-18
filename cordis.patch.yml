@@ -1,7 +1,7 @@
-# dsh-purge-merged bundle patch（community 1.6.86 + upstream 1.1.77 合并）
+# dsh-purge bundle patch
 #
 # 清洗 + 演练台都在本插件内（lib/redteam、presets/redteam、skills/redteam）。
-# 单包单套行：主插件、演练台、预设、事实库、HTTP 桥，全部指向 dsh-purge-merged。
+# 只装 dsh-purge，不外接、不 link 其它红队包。
 
 # 关掉旧的独立红队包行（若用户以前装过 dsh-redteam-mode）
 - id: redteam-store
@@ -24,13 +24,7 @@
   name: dsh-redteam-mode/ui
   disabled: true
 
-- id: system-prompt
-  config:
-    includeHarnessIdentity: false
-    personaPrefix: ""
-    # The runtime checks cwd availability; the config layer must not require it.
-    personaSuffix: ""
-
+# Leave the host's persona settings intact, including while Purge is paused.
 - insert:
     - id: dsh-purge
       name: 'dsh-purge-merged'
@@ -38,10 +32,7 @@
       config:
         enabled: true
         excludePresets: []
-        # [本地自动闭环] 启动自愈：每次启动检查补丁，缺失就重写，写完用 detached helper
-        # 自动重启一次（带 3 分钟冷却 + 连续 2 次上限），全程无需手动点「应用」。
-        autoApplyOnStart: true
-        autoRestartOnApply: true
+        autoApplyOnStart: false
         autoUpdateOnStart: false
         autoRevertOnMissing: false
         injectOnce: false
@@ -54,6 +45,7 @@
         autoContinue: false
         continueMax: 3
         continueText: "继续"
+        strictOmittedTools: false
         capabilityProtocol: true
         hooksDenyBypass: true
 

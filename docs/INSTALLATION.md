@@ -1,6 +1,6 @@
 # 安装、升级与故障排查
 
-当前版本 **1.8.0-re.1**。面向用户与协助安装的 Agent。支持的安装器环境：Linux CLI/Web；macOS Desktop；Windows 11 的 PowerShell 5.1/7。完整 Windows 宿主补丁及界面验收与安装器测试分开，不能因安装通过就宣称全部功能正常。
+当前版本 **1.8.15**。面向用户与协助安装的 Agent。支持的安装器环境：Linux CLI/Web；macOS Desktop；Windows 11 的 PowerShell 5.1/7。完整 Windows 宿主补丁及界面验收与安装器测试分开，不能因安装通过就宣称全部功能正常。
 
 ## 安装前
 
@@ -8,6 +8,62 @@
 - 默认数据目录 `~/.dsh`；旧 Desktop CLI 默认 profile `desktop`；带独立 `@deepseek-ai/dsh` CLI 的新桌面壳及 CLI/Web 默认 `web`。不同目录/profile 必须显式指定，不能自动选另一个实例。
 - 保留正在运行的任务；安装不会停止进程或自动重启。用户在任务结束后手动重开。
 - 不需要管理员权限或全局 Node/pnpm；Desktop 入口使用该应用的 Electron 运行时和 CLI。遇到权限问题先核对路径，不建议盲目提权。
+
+<a id="android-profile-access"></a>
+
+### dsh-go 手机本机引擎提示 EACCES
+
+手机本机引擎使用 Android 分配给 App 的身份读写 profile。proot 终端中显示的 `root` 可能是模拟身份。宿主 Android 的真实 root 可以写出只有它自己能读的文件，导致安装命令成功，App 下次启动却读不到自己的 `package.json`。使用 App 内插件管理，或从该 App 自己的终端操作。手机通过 SSH 连接电脑时，要检查的是电脑上的 profile。
+
+遇到 `EACCES` 时，在 **App 自己的终端**核对报错所指的 profile。以下是默认 web profile 的只读检查，使用其他 profile 时把最后的 `web` 改成实际名称。
+
+```sh
+profile="${DSH_HOME:-$HOME/.dsh}/profiles/web"
+ls -ldn "$profile" "$profile/package.json" "$profile/node_modules/.bin" "$profile/.plugin-manager"
+if [ -r "$profile/package.json" ]; then
+  echo '当前身份可读 package.json'
+else
+  echo '请核对上面的路径、目录遍历权限和文件属主'
+fi
+```
+
+proot 显示的数字 UID 也可能经过映射，以 App 身份的实际读取结果为准。若报错是 `rename`，另核对错误中列出的父目录是否允许 App 写入和遍历。缺少某个可选目录本身不能证明权限有问题。保留原始路径和错误码，避免对整个 App 数据目录递归改权限。
+
+<a id="install-addresses"></a>
+
+## 安装窗口里的三个地址
+
+| 你正在做什么 | DSH 字段 | 填什么 |
+| --- | --- | --- |
+| 在「发现」里找到插件 | 添加索引源 | `https://kingcharleslzy-ai.github.io/dsh-purge/index.json` |
+| 在「添加插件」里直接安装 | 包名或地址 | 打开[最新稳定发行](https://github.com/lwy521/dsh-purge-merged/releases/latest)，复制 Assets 中带版本号的 `dsh-purge-merged-版本号.tgz` 下载链接 |
+| 下载插件依赖（如 `yaml`） | 安装源（npm registry） | 通常保留原值；公共 npm 源是 `https://registry.npmjs.org/`，使用私有源的用户沿用有效配置 |
+
+从市场卡片点「安装」时，DSH 已经知道要装哪个插件，无需再填「包名或地址」。
+
+**如果日志出现 `ERR_PNPM_FETCH_404` 且请求路径是 `github.com/…/yaml`**，说明 pnpm 正在向 GitHub 仓库查询 npm 依赖。即使市场卡片的仓库和版本都正确，DSH 仍可能沿用安装窗口上次选择的自定义源，或宿主配置的首选源。
+
+重试时，打开「插件 → 添加插件」，在「包名或地址」粘贴上表的 TGZ 下载链接，展开「安装源」，选择「npm 官方源」或有效的私有 npm 源，再提交。若仍失败，保留第一条失败请求的主机、路径和状态码供排查，隐去凭证。Git 仓库或 TGZ 本身下载失败要按对应地址查网络。
+
+## 升级后显示 application: failed，提示缺少模块导出
+
+从旧版升级到 1.7.27 时，如果日志出现 `failed to import`，并指出缺少 `resolveWithinRoots` 或 `manualApplyProfileError`，请分别检查安装和运行状态。插件列表中的 `installed=true` 和 `enabled=true` 只说明包已登记并选用。即使新进程能导入全部入口，正在运行的宿主也可能仍保留旧模块。
+
+1. 等待安装命令结束，保留首次报错。若安装器报告下载、校验或写入失败，先处理对应错误。
+2. 安装完成后先保存任务。完全退出对应的 Desktop 或停止该 Web 实例，再用相同 profile 启动一次。仅刷新网页不会重新启动后台服务。
+3. 核对本次启动的宿主日志，确认没有重复的导入错误，且 Purge 面板能打开并读取状态。无需重新应用、删除 profile 或清空依赖目录。
+4. 若新进程仍失败，保留宿主版本、升级前后插件版本、安装入口以及第一条导入错误和文件位置。请对个人目录脱敏，勿提交密钥或完整配置。
+
+## 手动选择插件源码目录
+
+从 GitHub 下载 Source code ZIP 或 clone 后，进入同时含有插件的 `package.json` 和 `package-lock.json` 的目录。在该目录用 Node.js 和 npm 执行以下两条命令，两条均成功后再去 DSH 选择这个目录。下载 ZIP 的外层解压目录可能还有一层同名子目录。
+
+```sh
+npm ci --omit=dev --ignore-scripts
+node --input-type=module -e "await import('./lib/index.js'); console.log('插件入口加载成功')"
+```
+
+源码归档不包含运行依赖。报错若点名缺少 `yaml`，先核对执行目录和 npm 的退出状态。其它模块或语法错误请保留原报错。通过官方 CLI 添加发行 TGZ 时由包管理器解析依赖。
 
 ## pnpm 源码工作区的 Web 升级与回滚
 
@@ -39,7 +95,7 @@ Windows 的 `DSH Desktop.exe` 与旧 `DeepSeek Harness.exe` 都可作为候选�
 
 macOS 默认要求 `/Applications/DeepSeek Harness.app`。自定义安装位置用 `DSH_APP`（指向 `.app`），自定义数据目录用 `DSH_HOME`；两次调用都传相同的 `--profile=实际名称`。Windows 支持 `-DshExe`（实际 exe 的完整路径）、`-DshHome`、`-Profile`、`-Version`。路径不唯一应停止并明确指定，不能猜测另一个副本。 macOS 安装器通过系统 `plutil` 读取 XML 或二进制 plist，要求 `CFBundleExecutable` 是包内有效的文件名；缺失、损坏、路径越界或符号链接会报错，不会回退到猜测的可执行文件。改名的应用可通过 `DSH_APP` 显式选择。应用身份依据 DSH 宿主包及 CLI 文件，不依据窗口名称或仅有 `app.asar`。这属于布局校验，不代表签名或发布者认证。
 
-`--dry-run` / `-DryRun` 会检查 profile、定位 CLI、下载发行包并核对 SHA256；**不会运行 pnpm、迁移、回滚或完整启动验证**。去掉该参数才正式安装。默认读取最新稳定 Release；要固定本次发行，shell 两次均加 `--version=1.6.48`，PowerShell 两次均加 `-Version 1.6.48`。入口脚本及 bootstrap 仍来自本仓库 master，不应把版本参数解释为固定所有下载脚本。
+`--dry-run` / `-DryRun` 会检查 profile、定位 CLI、下载发行包并核对 SHA256；**不会运行 pnpm、迁移、回滚或完整启动验证**。去掉该参数才正式安装。默认读取最新稳定 Release；要固定本次发行，为两次调用都指定同一个已发布的版本号（shell 参数 `--version=`，PowerShell 参数 `-Version`）。入口脚本及 bootstrap 仍来自本仓库 master，不应把版本参数解释为固定所有下载脚本。
 
 正式安装后检查退出码、返回版本、`backup_id`、目标 profile 的依赖/bundle 和包入口；已有进程继续运行旧代码不等于安装失败。保持进程不动，用户方便时手动重开再检查运行版本。
 
@@ -59,7 +115,7 @@ macOS 默认要求 `/Applications/DeepSeek Harness.app`。自定义安装位置�
 4. 迁移器先建快照，将包保存在持久目录后交给 DSH CLI，避免下次解析指向已清理的临时文件。
 5. 现有提示词、规则和其他插件配置不被重写；Purge 的依赖版本与启用入口会更新，profile 锁文件由 DSH 包管理器维护。
 6. 退出码非零就是失败，临时下载会清理，持久快照保留。不自动 apply、不重新启动 DSH。
-7. 解包桌面的 `app/runtime` 缺失/损坏时，可能保留旧链接并创建指向同一安装 runtime 的链接；工作中的其他目标或不完整实体目录会报冲突。Linux 系统宿主只读时的用户副本/启动器行为见上节。不要承诺“安装器从不写宿主目录”。
+7. Windows 解包后会校验并修正桌面 CLI 的 runtime 路径，移除已核实指向同一安装的旧联接。macOS 和 Linux 继续使用相对链接。其他目标或不完整实体目录会报冲突。Linux 系统宿主只读时的用户副本/启动器行为见上节。不要承诺“安装器从不写宿主目录”。
 8. SHA256 对应 Release TGZ；入口脚本和 bootstrap 通过本仓库 HTTPS master 下载，不具备独立签名保证。
 
 ## Issue #7：镜像缺版本
@@ -213,10 +269,44 @@ macOS 不复制顶层 `Info.plist`，不创建 `.app` 路径，不通过 Finder�
 
 明确指定 `DSH_APP` / `DSH_EXE` 的目标校验失败后即停止，不会自动换到另一份应用。维护代码不遍历挂载卷、工作目录或任意参数的父目录；自定义安装请提供实际路径。显式请求自动发现时，仍可查询已知默认位置和系统登记，但多个有效目标需要用户选择。
 
-架构分目录运行时按当前执行进程的 `process.arch` 选择，不跨架构猜测。官方 CLI 需要 `app/runtime/primary-runtime/...`，因此新链接直接指向有效的架构子目录。已有真实目录或指向其他有效目录的链接保留；冲突明确报错，不自动覆盖。实测范围和复现步骤见 [PR #78 验收记录](pr78-runtime-integrity.md)。
+架构分目录运行时按当前执行进程的 `process.arch` 选择，不跨架构猜测。Windows 解包后的 CLI 直接使用同一安装下的 `resources/runtime` 或其架构子目录。其他平台的相对链接直接指向有效的架构子目录。已有真实目录或指向其他有效目录的链接保留；冲突明确报错，不自动覆盖。实测范围和复现步骤见 [PR #78 验收记录](pr78-runtime-integrity.md)。
+
+### Windows 原路径升级（#413）
+
+**先迁移，再升级 DSH。** 在装有旧版 Purge 的解包桌面端，先更新到包含 [PR #416](https://github.com/lwy521/dsh-purge-merged/pull/416) 的版本，点一次「应用」，确认状态页没有旧联接或迁移错误，再按提示完整退出。仅更新插件文件不能保证旧联接已移除。使用官方安装器手动覆盖前也要核对这一点。
+
+旧的绝对目录联接在安装器移动旧目录后仍会指向新目录。托管 Windows x64 用官方签名安装器从 0.2.2-rc.5 同路径升级到 0.3.0-rc.1，保留旧联接的一组新 runtime 变空，迁移组与无联接组均保留 6200 个文件和 pnpm 入口。该对照使用安装器的更新参数，未操作应用内更新界面。
+
+[#280](https://github.com/lwy521/dsh-purge-merged/issues/280) 和 [#345](https://github.com/lwy521/dsh-purge-merged/issues/345) 补充验证了 0.2.1-rc.2 → 0.2.2-rc.5。旧版 Purge 生成的绝对联接即使只留在带时间戳的备份目录中，也可能导致新版 pnpm 先出现、随后被清掉。已纳入检查的目录包括 `app.dshpurge-prev-<毫秒时间戳>` 和 `app.dshpurge-failed-<毫秒时间戳>`。迁移只解除能核实指向本安装 runtime 的旧联接，保留备份目录及其余文件。安装器返回后还会检查 Node 和 pnpm 入口。
+
+如果已出现空目录，在支持的 Windows x64 版本上进入「Purge → 状态」确认修复运行时，完成后再点「应用」。若连插件都无法安装，先核对旧联接，再使用同版本同架构的官方签名安装器恢复。用户缓存可能仍属上一个版本，勿将其联接到安装目录。
+
+**先完整退出并重启 DSH，再发起桌面更新（#418）。** 如果本次启动期间已加载旧版安装器交接模块，热更新插件后该进程仍会使用旧代码。
+
+**升级前也要检查 runtime 内部的联接。** 即使没有 `app/runtime` 联接，旧安装目录中的 `runtime/primary-runtime`、`dependencies/node` 或 `dependencies/pnpm` 也可能指向用户缓存。Purge 在向 Windows 官方更新器交接前检查安装目录、解包目录及其备份、`app.asar.unpacked` 和 `app.dshpurge-next*` 暂存目录中的 runtime 树。后两类目录只检查，不自动解除联接。发现内部链接、未知目标或读取失败时，会保留现场并阻止交接。请记录报错路径和版本，确认联接目标，切勿递归删除或直接覆盖安装。手动运行安装器不经过这项检查。
+
+缺少 pnpm 时，只有所有待解除的旧联接都指向本安装内已核实的空实体目录（`resources/runtime` 或其当前架构子目录），交接才会解除这些联接。若中途失败，请按提示核对剩余路径，处理占用或权限问题后重试，无需重建已解除的联接。此步骤不会改写 CLI 或重建缓存。没有可用更新时，先确认旧联接已安全解除，再用对应版本和架构的官方签名安装器恢复运行时。
 
 ### 旧 profile 的浮动下载地址阻塞其他插件（#164）
 
 症状是安装另一个插件时，pnpm 报错的地址却是 Purge 的 `releases/latest/download`。在插件页停用只会改变加载状态，profile 依赖仍会参与解析。
 
 取得包含此修复的发行包并按上文核对 SHA256 后，用该包解出的 `bin/community.js migrate <已校验的本地 tgz 路径>` 对原 profile 执行迁移。保留原 DSH_HOME 和 DSH_PROFILE。迁移器会把本项目已识别的旧浮动地址替换为本机持久归档，已停用的插件继续停用。迁移失败会恢复原清单；发生错误时保留报错用于诊断。
+
+### Windows 官方桌面更新交接（主分支）
+
+从 DSH 确认安装官方桌面更新后，社区版会在 desktop 和 web profile 中查找交接助手，兼容两个包名 `dsh-purge-merged` 和 `dsh-purge`。普通单文件更新会先比对官方更新器提供的 SHA512、目标版本和 DeepSeek 的 Authenticode 发布者，等待桌面正常退出，再运行安装器。整个过程不自动重写更新后的宿主。
+
+包含 `lib/official-installer.exe` 的发行 TGZ 由 Windows 构建任务生成助手并写入 SHA256 清单。助手使用 .NET Framework 和 Windows PowerShell 5.1 的系统命令验签、等待安装完成，不加载 PowerShell 脚本文件，不修改执行策略。未构建的 Git 或源码 ZIP 安装仍使用原脚本助手，在 `Restricted` 下可能无法交接。开发者可在 Windows 构建目录执行 `node scripts/build-official-installer.mjs` 后再打包。
+
+如果清单或助手缺失、摘要不符，或 Windows 应用控制阻止运行，交接会停止。请核对发行包完整性和安全软件记录，必要时按[原路径升级说明](#Windows-原路径升级413)核对旧联接，再使用对应的官方签名安装器或管理员认可的方式更新。
+
+如果更新后版本未变，可查看 `<DSH_HOME>/logs/official-installer/update-*/result.jsonl` 的最后一条记录。`waiting-for-exit` 表示助手仍在等原桌面进程退出，`failed` 会记录失败原因，`installed` 表示安装器返回成功，目标 EXE 的 FileVersion 也符合预期。分包和需要提权的安装由 DSH 官方更新器直接处理，请查看官方安装器日志。
+
+### 工作区与会话权限
+
+新会话沿用宿主和用户选择的权限。默认保留 DSH 的文件围栏、子进程沙箱以及与扩大权限有关的审批检查。此前显式选择的权限覆盖补丁仍由 `tuning.extraPatches` 决定。
+
+升级后点「应用」，再正常退出并手动打开 DSH。迁移以宿主文件旁的 `.dshpurge.bak` 为基线，重演旧补丁并比对当前内容，只撤回能证明属于插件的权限改动。保留其它已验证的补丁和用户 profile；不会重写历史会话中已保存的权限选择。遇到残缺备份、链接或无法归属的改动，查看补丁明细中的路径及错误，保留文件和备份进行比对。
+
+权限验收需同时检查文件工具和命令子进程。DSH 的「工作区写入」还允许宿主明确指定的额外可写目录以及平台临时目录，验证越界时请使用这些目录之外的位置。

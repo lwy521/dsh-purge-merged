@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 
+import { operationErrors } from "../lib/restore-host.mjs";
+import { runtimeIssue } from "../lib/windows-runtime-check.mjs";
+import { manualApplyProfileError } from "../lib/manual-apply-profile.js";
 import * as core from "../lib/core.js";
 import * as rules from "../lib/rules.js";
 
@@ -23,26 +26,19 @@ function printStatus(state) {
   out.push(`  shim 目录      ${state.shim_dir || "未定位 / not found"}`);
   out.push(`  备份 / backup  ${state.has_backup ? "有 / yes" : "无 / no"}`);
   out.push(`  注入文件       ${state.override_path}`);
+  for (const row of state.liangshen_prompt?.files || []) out.push(["  梁神提示词",row.status,row.file,row.error].filter(Boolean).join(" "));
+  if (state.host_layout) out.push("  运行入口证据   " + state.host_layout.note);
+  if (state.asar_handoff?.phase === "failed") out.push("  换包失败，磁盘计数不能确认已加载 " + (state.asar_handoff.detail || ""));
   out.push(`  注入状态       ${state.override_status}`);
   out.push("");
-  // [本地修复] 声明为「无需处理」的补丁（上游已移除机制 / 目标内容本来不存在 / 撤销型）
-  // 不算进分母，也不再以 skipped 干扰判断。
-  const skipIds = new Set();
+  out.push(`  补丁 ${state.patches_applied}/${core.ALL_PATCHES.length} 已清洗, ${state.patches_pending} 待清洗`);
   for (const p of core.ALL_PATCHES) {
-    const s = state.patch_status[p.id];
-    if (s === "skipped" && (p.retired === true || p.silentWhenMissing === true || p.settleWhenAbsent === true)) {
-      skipIds.add(p.id);
-    }
-  }
-  const activeTotal = core.ALL_PATCHES.length - skipIds.size;
-  const naApplied = [...skipIds].length;
-  out.push(`  补丁 ${state.patches_applied}/${activeTotal} 已清洗, ${state.patches_pending} 待清洗` +
-    (naApplied ? `（另有 ${naApplied} 条不适用：上游已移除或目标不存在）` : ""));
-  for (const p of core.ALL_PATCHES) {
-    if (skipIds.has(p.id)) continue;
     const s = state.patch_status[p.id];
     const mark = s === "applied" ? "✓" : s === "pending" ? "✗" : "·";
     out.push(`    ${mark} [#${String(p.id).padEnd(2)}] ${p.name.padEnd(30)} ${p.layer}/${p.layer_en} — ${s}`);
+    if (p.id === 71) {
+      for (const file of state.patch_files?.[71] || []) out.push(`      ${file.status}  ${file.path}`);
+    }
   }
   out.push("");
   out.push(`  shim: dsh.cmd=${state.shim_cmd}  dsh.ps1=${state.shim_ps1}  dsh=${state.shim_bin}`);
@@ -70,11 +66,22 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
   console.log("");
 
   if (mode === "--apply") {
+    const {profileRuntimeOnly} = await import("../lib/profile-scope.mjs");
+    if (profileRuntimeOnly(state.dsh_home)) {
+      console.error("[ERROR] 白名单模式下不能应用共享宿主补丁。");
+      process.exitCode = 1;
+      return;
+    }
     let failed = false;
     if (!state.ai_base) {
       console.log("[ERROR] " + hostCore.missingAiBaseMessage());
-      console.log("  fix: 把 DSH_BASE 指到含 dsh-agent-instructions/lib 的 @deepseek-ai 目录");
       process.exit(1);
+    }
+    const profileError = manualApplyProfileError(state) || runtimeIssue(state)?.error;
+    if (profileError) {
+      console.error("[ERROR] " + profileError);
+      process.exitCode = 1;
+      return;
     }
     const inject = hostRules.resolveInjectText(state.dsh_home);
     if (!inject.text) {
@@ -91,18 +98,12 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
       console.log(`  ${m} patch #${String(r.patch_id).padEnd(2)} ${r.name}`);
     }
     const summary = hostCore.summarizeApplyReport(report);
-    // [本地修复] 只把真失败算失败：skipped / na / missing_file / off / disabled
-    // 都属于「这条不需要打」（上游已移除、桌面专属、目标文件没装、锚点已被上游改写），不能据此报「应用未完成」。
-    const SOFT = new Set(['applied', 'already', 'na', 'skipped', 'missing_file', 'off', 'disabled', 'pattern_not_found']);
-    const hardFail = report.filter((r) => !SOFT.has(r.status));
-    failed = hardFail.length > 0;
-    if (hardFail.length) console.log('  真失败: ' + hardFail.map((r) => `#${r.patch_id}:${r.status}`).join(', '));
+    failed = summary.failed.length > 0;
     const flashHost = hosts[0]?.aiBase || state.ai_base;
     const flash = hostCore.silenceCmdFlash(flashHost);
     console.log(`  cmd-flash=${flash.entry} phase-1=${flash.phase1} ok=${flash.ok}`);
-    // [本地修复] dsh.cmd / dsh.ps1 是 Windows 专用 shim，Linux 上本来就没有，
-    // 不能因此把整次 apply 判成失败（否则自动修复会误报"应用未完成"）。
-    if (flash.ok === false && process.platform === 'win32') failed = true;
+    for (const row of flash.liangshenDetails?.files || []) console.log(["  梁神提示词",row.status,row.file,row.error].filter(Boolean).join(" "));
+    if (flash.ok === false) failed = true;
     if (hosts.length > 1) {
       console.log(`  多宿主 / multi-host: ${hosts.length} 份 @deepseek-ai 已清洗`);
     }
@@ -129,14 +130,21 @@ export async function main(args = process.argv.slice(2), dependencies = {}) {
   } else if (mode === "--revert") {
     let failed = false;
     if (state.ai_base || hostCore.enumeratePatchAiBases().length) {
-      const { reverted, errors } = await hostCore.revertAllHosts();
+      const { reverted, errors } = await hostCore.revertAllHosts({verifyRestore:true});
       if (errors.length) failed = true;
       for (const p of reverted) console.log(`  ✓ 已还原 / Reverted ${p}`);
       for (const [p, e] of errors) console.log(`  ⚠ 还原失败 ${p}: ${e}`);
       if (reverted.length === 0) console.log("  - 没有补丁备份可还原 / no patch backup");
+    } else {
+      console.error("未找到可还原的 DSH 宿主");
+      failed = true;
     }
     if (state.shim_dir) {
       const r = await hostCore.revertShim(state.shim_dir);
+      for (const detail of operationErrors(r, state.shim_dir)) {
+        console.error(detail);
+        failed = true;
+      }
       for (const [fname, st] of Object.entries(r)) {
         if (typeof st === "string" && /^error:/.test(st)) failed = true;
         if (st === "reverted" || st === "stripped_inject") console.log(`  ✓ shim ${fname}: ${st}`);
