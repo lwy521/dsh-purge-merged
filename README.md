@@ -12,9 +12,11 @@
 [![GitHub Forks](https://img.shields.io/github/forks/lwy521/dsh-purge-merged?style=flat&logo=github&label=Forks)](https://github.com/lwy521/dsh-purge-merged/forks)
 [![GitTrend 日榜第 18 名，2026 年 10 月 21 日](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/lwy521/dsh-purge-merged)
 
-当前版本 **1.8.18** · 适配 **DSH Desktop 0.3.0-rc.4** · [0.3.0-rc.1 / rc.2 / rc.3 / rc.4 兼容范围](docs/compatibility.md) · [English](docs/README.en.md)
+当前版本 **1.8.19** · 适配 **DSH Desktop 0.3.0-rc.4** · [0.3.0-rc.1 / rc.2 / rc.3 / rc.4 兼容范围](docs/compatibility.md) · [English](docs/README.en.md)
 
-1.8.18 整合维护上游到 v1.8.16 的缺失功能：恢复 DSH 0.3 在宿主提醒尾部后的拒答自动重试，新增默认关闭的「拒答 Off 纯文本救援」「新会话默认关闭思考」及 CLI `retry rescue`、`thinking`、`doctor`。保留本 fork 自有更新源、两种校验清单兼容、显式代理诊断与中文命名；同时纳入无底色步骤数字、维护区左右分栏、同一更新故障不再重复三遍的本地改进。[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.18)。
+1.8.19 纳入补丁健康徽标、可见性感知低频摘要轮询、REA 按需加载纪律与规则/技能空态引导；补丁丢失或运行版本不一致保持红色，更新的纯缺失自愈不覆盖本地开发改动。修复同尺寸调优改写可能复用旧值的问题。保留 1.8.18 上游功能与自有发行渠道。[发行说明](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.19)。
+
+本地增强：页头新增常驻补丁健康徽标，只有写盘齐全且当前进程确认加载、宿主回归验证通过才显示绿色；切到其他页签时只在页面可见时低频补查。能力选用协议追加 REA 按需加载纪律；显式旧版 git 作业入口默认非强制，仅自愈纯缺失的已跟踪文件，真实修改或暂存变动仍停止覆盖（显式 `force:true` 保留强制合同；默认/自动发行包更新不经过 git 自愈）。规则与技能空态统一为可读的引导卡片。详见[上游借鉴记录](docs/upstream-borrowing.md)与[署名](NOTICE.md)。
 
 **原项目与作者**：小杨 / YuJunZhiXue 是历史上游 dsh-purge 的作者署名。本仓库独立维护社区版，保留上游版权和 MIT 许可证。历史署名不代表对当前同名 GitHub 账号身份的核实。详见[署名记录](NOTICE.md)与[许可证](LICENSE)。
 
@@ -118,7 +120,7 @@ dsh-purge Community 是一个跑在你自己机器上的 Harness 附加组件。
 下面命令适用于**已经安装 `dsh` 命令、且使用 `web` profile 的 CLI/Web 用户**，在 macOS/Linux 终端或 Windows PowerShell 中运行。桌面版用户优先用上面的界面；不要为了安装插件再用 `npx` 下载另一套宿主。
 
 ```sh
-dsh plugin --profile web add "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.18/dsh-purge-merged-1.8.18.tgz"
+dsh plugin --profile web add "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.19/dsh-purge-merged-1.8.19.tgz"
 ```
 
 `web` 必须与实际启动的 profile 一致；自定义数据目录需要沿用该实例的 `DSH_HOME`。命令使用本次发行的固定版本 URL；不是 `npm install -g`，也不是安装裸 npm 包名。本项目通过 GitHub 发行，**不要替换成 `add dsh-purge` 或 `add dsh-purge-merged`**。官方 CLI 的安装不会额外运行我们安装器的 Release SHA256 比对及迁移快照；需要这些功能时选方式三。[官方 CLI 安装说明](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.zh.md)
@@ -253,7 +255,7 @@ macOS 用 ⌘Q 退出，Windows 从系统托盘退出。插件不会代你重启
 
 | 组件 | 值 |
 | --- | --- |
-| 插件 | `dsh-purge-merged` 1.8.18 |
+| 插件 | `dsh-purge-merged` 1.8.19 |
 | 已验证宿主 | DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](docs/compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / 0.2.1-rc.2 / 0.2.1-rc.3 / 0.2.1-rc.5 |
 | 0.2.2-rc.2 | 历史 macOS 版本补丁回归零漂移；Windows 仅验证预设卡片与启动诊断，未复测补丁。 |
 | 其它宿主 | 允许安装，自检会标「未验证」；先看 `diagnose` |

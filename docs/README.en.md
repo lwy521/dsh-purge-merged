@@ -11,7 +11,7 @@ A self-hosted add-on for DeepSeek Harness: prompt and configuration management �
 [![GitHub Forks](https://img.shields.io/github/forks/lwy521/dsh-purge-merged?style=flat&logo=github&label=Forks)](https://github.com/lwy521/dsh-purge-merged/forks)
 [![GitTrend daily rank 18 on October 21, 2026](https://img.shields.io/static/v1?label=GitTrend%20Daily&message=%2318%20%C2%B7%202026-10-21&color=7354ad)](https://gittrend.io/repo/lwy521/dsh-purge-merged)
 
-Current version 1.8.18 · supports **DSH Desktop 0.3.0-rc.4** · [0.3.0-rc.1 / rc.2 / rc.3 / rc.4 compatibility](compatibility.md)
+Current version 1.8.19 · supports **DSH Desktop 0.3.0-rc.4** · [0.3.0-rc.1 / rc.2 / rc.3 / rc.4 compatibility](compatibility.md)
 
 **Original project and author:** independently maintained from [dsh-purge by 小杨 / YuJunZhiXue](https://github.com/YuJunZhiXue/dsh-purge). The original repository is available again. Original attribution, copyright and the MIT license are retained; this community distribution is not an official upstream release.
 
@@ -85,7 +85,7 @@ Leave the npm registry at its working value. If pnpm requests `github.com/…/ya
 - CLI/Web users who already have `dsh` on PATH and use the `web` profile can use the official command below. Desktop users should not download another npx host to install into their existing desktop profile.
 
 ```sh
-dsh plugin --profile web add "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.18/dsh-purge-merged-1.8.18.tgz"
+dsh plugin --profile web add "https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.19/dsh-purge-merged-1.8.19.tgz"
 ```
 
 Use the actual instance's profile and `DSH_HOME`. This project distributes via GitHub; do not substitute bare npm package names. The official command does not run our extra Release SHA256 check, migration snapshot or rollback wrapper.
@@ -118,13 +118,15 @@ On the development branch, the Purge composer undo button, setting, and slash co
 
 1.8.18 integrates the missing maintenance-upstream features through v1.8.16: automatic refusal retries resume after trailing DSH 0.3 host reminders; two opt-in switches add Off plain-text rescue after refusal and thinking-off defaults for new conversations; the CLI gains `retry rescue`, `thinking` and `doctor`. This fork keeps its own release source, both checksum manifest names, explicit-proxy diagnostics and Chinese naming. It also includes plain step numbers, the two-column maintenance area and deduplicated update failures. [Release notes](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.18).
 
+1.8.19 adds a patch-health badge, visibility-aware low-frequency status refresh, an on-demand REA loading discipline and clearer empty-editor guidance. Patch loss or a running-version mismatch stays red, and git self-healing never overwrites local development changes. The tuning read path no longer reuses stale cached values when a same-size rewrite keeps the same metadata. All 1.8.18 upstream features and owned release channels remain. [Release notes](https://github.com/lwy521/dsh-purge-merged/releases/tag/v1.8.19).
+
 Two separate preferences (check / install), default check-only every six hours. Installing never restarts the app — you decide when to reopen it.
 
 ## Compatibility
 
 Historical macOS tests on 0.2.2-rc.2 found no patch drift. Windows coverage for that version was limited to preset cards and startup diagnostics. The built-in rewind button has been retired.
 
-Plugin `dsh-purge-merged` 1.8.18 · verified on DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
+Plugin `dsh-purge-merged` 1.8.19 · verified on DSH Desktop [0.3.0-rc.4 / 0.3.0-rc.3 / 0.3.0-rc.2 / 0.3.0-rc.1](compatibility.md) / 0.2.2-rc.3 / 0.2.2-rc.2 / 0.2.2-rc.1 / 0.2.1-rc.1 / rc.2 / rc.3 / rc.5 · Node ≥ 18.
 
 ## Troubleshooting
 

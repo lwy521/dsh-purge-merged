@@ -142,17 +142,42 @@ export const zh = {
   "inject.title": "注入与分层",
   "inject.desc":
     "控制 Purge 提示词注入进入哪些会话。以下设置都不改变默认行为：不填就按原来的方式工作。",
+  "inject.eyebrow": "提示词注入",
+  "inject.masterTitle": "总开关",
+  "inject.masterDesc":
+    "管理所有提示词层的总闸。关闭后停止向会话注入，分层与排除规则仍会保留。",
+  "inject.statusOn": "注入已启用",
+  "inject.statusOff": "注入已停用",
+  "inject.statusLoading": "正在读取",
+  "inject.statusError": "读取失败",
+  "inject.saving": "正在保存…",
+  "inject.reach": "{active} / 3 层可注入",
+  "inject.modeInherit": "自动跟随",
+  "inject.modeLayered": "独立配置",
+  "inject.summaryRouting": "生效方式",
+  "inject.summaryLayered": "按分层规则",
+  "inject.summaryAll": "三层全部启用",
+  "inject.summaryPaused": "已暂停注入",
+  "inject.summaryScope": "会话范围",
   "inject.enabled": "启用注入",
   "inject.layers": "分层开关",
   "inject.layersHint": "已分层配置。未写入的层保持开启。",
   "inject.layersUnset":
     "当前未分层配置：三层都跟随上面的总开关。改动任意一层后生效。",
   "inject.layer.main": "主注入（prompt-inject.md）",
+  "inject.layer.mainDesc": "提示词正文与规则层",
   "inject.layer.boost": "尾部强化段",
+  "inject.layer.boostDesc": "系统提示尾部的强化声明",
   "inject.layer.protocol": "能力协议说明",
+  "inject.layer.protocolDesc": "能力与协作协议层",
   "inject.sessions": "按会话排除",
-  "inject.sessionsHint": "填会话 ID，逗号分隔。留空表示不排除。",
+  "inject.sessionsHint": "填会话 ID，逗号或换行分隔。留空表示不排除。",
   "inject.sessionsPlaceholder": "会话 ID",
+  "inject.sessionsAll": "全部会话",
+  "inject.sessionsCount": "排除 {count} 个",
+  "inject.sessionsEmpty":
+    "当前不排除任何会话，所有会话都按上面的分层规则接收注入。",
+  "inject.presetHint": "要按 Agent 选择生效范围，请前往「预设」页。",
   "inject.saved": "已保存",
   "inject.loading": "正在读取注入设置…",
   "inject.readError": "读取注入设置失败：{error}",
@@ -161,6 +186,7 @@ export const zh = {
     "提示词注入已关闭。你仍可使用面板，重新开启时会沿用已保存的分层和排除设置。",
   "inject.retry": "重新读取注入设置",
   "inject.noHost": "宿主未提供 configEditor，无法从界面写入。",
+  "inject.errorTitle": "未能读取注入配置",
   "sw.context": "上下文管理",
   "sw.context.desc":
     "关掉重复调用提醒与工具结果修剪。默认关，开了 token 会涨。",
@@ -327,6 +353,8 @@ export const zh = {
     "移除当前全局指令中的 Purge 规则段？其他内容和个人规则库会保留。",
   "rules.empty": "暂未创建个人规则。可新建规则，再为工作区选择使用策略。",
   "rules.pick": "选择规则",
+  "rules.pickHint":
+    "从上方列表选择一个规则开始编辑；也可以填写 id 和名称，创建一条新规则。",
   "policy.title": "工作区策略",
   "policy.strict": "严格",
   "policy.fallback": "空位兜底",
@@ -353,7 +381,7 @@ export const zh = {
   "need.id": "需要 id",
   "ph.content": "",
   "btn.saveRule": "保存",
-  "skills.title": "Skill",
+  "skills.title": "技能",
   "skills.hint":
     "导入到官方目录后，由 DSH 调用：聊天输入 /名称 立即加载；任务对上 description 或 whenToUse 时模型会调 skill 工具。正文写「激活」不会触发。",
   "skills.hint.desktop":
@@ -367,6 +395,8 @@ export const zh = {
   "err.import.folder":
     "没读到文件夹里的文件，请直接选 Skill 目录（里面要有 SKILL.md）",
   "skills.pick": "选择 Skill",
+  "skills.pickHint":
+    "从上方列表选择一个技能查看或编辑；也可以导入技能压缩包或文件夹。",
   "skills.invalid": "官方会忽略：格式不对",
   "skills.call.slash": "聊天输入 {cmd}",
   "skills.call.model": "模型可调",
@@ -677,6 +707,23 @@ export const en = {
   "inject.title": "Injection & layers",
   "inject.desc":
     "Control which sessions receive the Purge prompt injection. Nothing here changes default behaviour: leave it empty and it works exactly as before.",
+  "inject.eyebrow": "Prompt injection",
+  "inject.masterTitle": "Master switch",
+  "inject.masterDesc":
+    "The master control for every prompt layer. Turning it off stops injection while keeping layer and exclusion rules saved.",
+  "inject.statusOn": "Injection on",
+  "inject.statusOff": "Injection off",
+  "inject.statusLoading": "Loading",
+  "inject.statusError": "Read failed",
+  "inject.saving": "Saving…",
+  "inject.reach": "{active} / 3 layers active",
+  "inject.modeInherit": "Auto following",
+  "inject.modeLayered": "Independent",
+  "inject.summaryRouting": "Routing",
+  "inject.summaryLayered": "Follow layers",
+  "inject.summaryAll": "All three layers",
+  "inject.summaryPaused": "Injection paused",
+  "inject.summaryScope": "Session scope",
   "inject.enabled": "Enable injection",
   "inject.layers": "Per-layer switches",
   "inject.layersHint":
@@ -684,12 +731,20 @@ export const en = {
   "inject.layersUnset":
     "Not layer-configured yet: all three layers follow the master switch above. Changing any layer switches to per-layer mode.",
   "inject.layer.main": "Main inject (prompt-inject.md)",
+  "inject.layer.mainDesc": "Prompt body and rule layer",
   "inject.layer.boost": "Boost tail",
+  "inject.layer.boostDesc": "Reinforcement at the system prompt tail",
   "inject.layer.protocol": "Capability protocol",
+  "inject.layer.protocolDesc": "Capability and collaboration protocol",
   "inject.sessions": "Exclude by session",
   "inject.sessionsHint":
-    "Session IDs, comma separated. Empty means no exclusion.",
+    "Session IDs, separated by commas or newlines. Empty means no exclusion.",
   "inject.sessionsPlaceholder": "session id",
+  "inject.sessionsAll": "All sessions",
+  "inject.sessionsCount": "{count} excluded",
+  "inject.sessionsEmpty":
+    "No sessions are excluded. Every session receives the layers enabled above.",
+  "inject.presetHint": "To scope injection by Agent, open the Presets tab.",
   "inject.saved": "Saved",
   "inject.loading": "Loading injection settings…",
   "inject.readError": "Could not read injection settings: {error}",
@@ -699,6 +754,7 @@ export const en = {
   "inject.retry": "Reload injection settings",
   "inject.noHost":
     "The host does not provide configEditor, so this cannot be written from the UI.",
+  "inject.errorTitle": "Could not read injection configuration",
   "sw.context": "Context management",
   "sw.context.desc":
     "Turn off the repeat-call reminder and tool-result pruning. Off by default; tokens grow when on.",
@@ -882,6 +938,8 @@ export const en = {
     "Remove the active Purge block from global instructions? Other content and your rule library are kept.",
   "rules.empty": "No rules",
   "rules.pick": "Select a rule",
+  "rules.pickHint":
+    "Choose a rule from the list to start editing, or create a new one below with an id and name.",
   "policy.title": "Workspace policy",
   "policy.strict": "Strict",
   "policy.fallback": "Fallback",
@@ -923,6 +981,8 @@ export const en = {
   "err.import.folder":
     "No files were read. Select the skill folder itself (it must contain SKILL.md).",
   "skills.pick": "Select a skill",
+  "skills.pickHint":
+    "Choose a skill above to inspect or edit it, or import a skill archive or folder.",
   "skills.invalid": "Official catalog will ignore this: invalid format",
   "skills.call.slash": "Type {cmd} in chat",
   "skills.call.model": "Model can load",

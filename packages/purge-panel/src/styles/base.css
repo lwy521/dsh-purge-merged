@@ -768,11 +768,51 @@ body[data-ds-dark-theme]
 .dshpp-editor-empty {
   flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 7px;
+  padding: 28px 20px;
   color: var(--dshpp-mute);
   font-size: 13px;
+  text-align: center;
+  border: 1px dashed
+    color-mix(in srgb, var(--dshpp-accent) 26%, var(--dshpp-line));
+  border-radius: 10px;
+  background:
+    radial-gradient(
+      ellipse 72% 62% at 50% 30%,
+      var(--dshpp-accent-soft),
+      transparent 75%
+    ),
+    var(--dshpp-paper);
   min-height: 160px;
+}
+.dshpp-editor-empty-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  margin-bottom: 3px;
+  border: 1px solid
+    color-mix(in srgb, var(--dshpp-accent) 30%, var(--dshpp-line));
+  border-radius: 14px;
+  color: var(--dshpp-accent);
+  background: var(--dshpp-bg);
+  box-shadow: 0 7px 20px
+    color-mix(in srgb, var(--dshpp-accent) 12%, transparent);
+}
+.dshpp-editor-empty-title {
+  color: var(--dshpp-ink);
+  font-size: 14px;
+  font-weight: 620;
+  letter-spacing: 0.01em;
+}
+.dshpp-editor-empty-hint {
+  max-width: 37ch;
+  color: var(--dshpp-mute);
+  font-size: 12.5px;
+  line-height: 1.65;
 }
 .dshpp-block {
   padding: 14px 0;

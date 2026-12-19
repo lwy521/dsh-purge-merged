@@ -18,28 +18,69 @@ function fixture(t) {
   return { home, dir, file: path.join(dir, "tuning.json") };
 }
 
-test("invalid or unreadable tuning is reported and never replaced", t => {
+test("invalid or unreadable tuning is reported and never replaced", (t) => {
   const { home, dir, file } = fixture(t);
-  for (const raw of ['{"private_custom_key":', "null", "42", '"value"', "[]", "false", ""]) {
+  for (const raw of [
+    '{"private_custom_key":',
+    "null",
+    "42",
+    '"value"',
+    "[]",
+    "false",
+    "",
+  ]) {
     fs.writeFileSync(file, raw);
-    for (const action of [() => readTuning(home), () => writeTuning({ rewind: true }, home)]) {
-      assert.throws(action, e => e.code === "TUNING_UNREADABLE" &&
-        e.message.includes("tuning.json") && !e.message.includes("private_custom_key"));
+    for (const action of [
+      () => readTuning(home),
+      () => writeTuning({ rewind: true }, home),
+    ]) {
+      assert.throws(
+        action,
+        (e) =>
+          e.code === "TUNING_UNREADABLE" &&
+          e.message.includes("tuning.json") &&
+          !e.message.includes("private_custom_key"),
+      );
     }
     assert.equal(fs.readFileSync(file, "utf8"), raw);
     assert.deepEqual(fs.readdirSync(dir), ["tuning.json"]);
   }
   fs.unlinkSync(file);
   fs.mkdirSync(file);
-  assert.throws(() => writeTuning({ rewind: true }, home), { code: "TUNING_UNREADABLE" });
+  assert.throws(() => writeTuning({ rewind: true }, home), {
+    code: "TUNING_UNREADABLE",
+  });
   assert.ok(fs.statSync(file).isDirectory());
 });
 
-test("rewind CLI protects corrupt settings and accepts a repaired file including unknown fields", t => {
+test("same-size tuning rewrite with unchanged file metadata is read fresh", async (t) => {
   const { home, file } = fixture(t);
-  const run = sub => spawnSync(process.execPath, [cli, "rewind", sub], {
-    env: { ...process.env, DSH_HOME: home }, encoding: "utf8",
+  fs.writeFileSync(file, '{"injectPosition":"tail","custom":"keep"}');
+  const frozen = fs.statSync(file, { bigint: true });
+  const actualStat = fs.statSync;
+  t.mock.method(fs, "statSync", (target, ...args) => {
+    if (String(target) !== file) return actualStat(target, ...args);
+    return frozen;
   });
+  assert.equal(readTuning(home).injectPosition, "tail");
+  fs.writeFileSync(file, '{"injectPosition":"head","custom":"keep"}');
+  assert.equal(fs.statSync(file).size, frozen.size);
+  // 不依赖稳定等待：即使超过旧的 100ms 窗口且元数据没变，重新读取也须
+  // 反映已替换的正文，不能把缓存中的旧开关当成当前值。
+  await new Promise((resolve) => setTimeout(resolve, 130));
+  assert.equal(readTuning(home).injectPosition, "head");
+  assert.equal(readTuning(home).custom, "keep");
+  fs.writeFileSync(file, '{"injectPosition":"both","custom":"keep"}');
+  assert.equal(readTuning(home).injectPosition, "both");
+});
+
+test("rewind CLI protects corrupt settings and accepts a repaired file including unknown fields", (t) => {
+  const { home, file } = fixture(t);
+  const run = (sub) =>
+    spawnSync(process.execPath, [cli, "rewind", sub], {
+      env: { ...process.env, DSH_HOME: home },
+      encoding: "utf8",
+    });
   assert.equal(readTuning(home).rewind, false);
   assert.equal(run("on").status, 0);
   assert.equal(readTuning(home).rewind, true);
@@ -58,33 +99,50 @@ test("rewind CLI protects corrupt settings and accepts a repaired file including
   assert.equal(readTuning(home).custom, "secret text");
 });
 
-test("overlapping writers report busy without losing unrelated settings", t => {
+test("overlapping writers report busy without losing unrelated settings", (t) => {
   const { home, dir, file } = fixture(t);
   fs.writeFileSync(file, '{"custom":1}');
   const guard = acquireMaintenanceLock(dir);
   try {
-    assert.throws(() => writeTuning({ rewind: true }, home), { code: "MAINTENANCE_BUSY" });
+    assert.throws(() => writeTuning({ rewind: true }, home), {
+      code: "MAINTENANCE_BUSY",
+    });
     assert.equal(fs.readFileSync(file, "utf8"), '{"custom":1}');
-  } finally { guard.release(); }
+  } finally {
+    guard.release();
+  }
   assert.equal(writeTuning({ rewind: true }, home).custom, 1);
 });
 
-test("linked tuning keeps the link, including when the target is missing", { skip: process.platform === "win32" }, t => {
-  const { home, file } = fixture(t);
-  const target = path.join(home, "shared-settings");
-  fs.symlinkSync(target, file);
-  assert.throws(() => writeTuning({ rewind: true }, home), { code: "TUNING_UNREADABLE" });
-  fs.writeFileSync(target, '{"custom":"keep"}', { mode: 0o640 });
-  assert.equal(writeTuning({ rewind: true }, home).custom, "keep");
-  assert.ok(fs.lstatSync(file).isSymbolicLink());
-  assert.equal(JSON.parse(fs.readFileSync(target)).rewind, true);
-  assert.equal(fs.statSync(target).mode & 0o777, 0o640);
-});
+test(
+  "linked tuning keeps the link, including when the target is missing",
+  { skip: process.platform === "win32" },
+  (t) => {
+    const { home, file } = fixture(t);
+    const target = path.join(home, "shared-settings");
+    fs.symlinkSync(target, file);
+    assert.throws(() => writeTuning({ rewind: true }, home), {
+      code: "TUNING_UNREADABLE",
+    });
+    fs.writeFileSync(target, '{"custom":"keep"}', { mode: 0o640 });
+    assert.equal(writeTuning({ rewind: true }, home).custom, "keep");
+    assert.ok(fs.lstatSync(file).isSymbolicLink());
+    assert.equal(JSON.parse(fs.readFileSync(target)).rewind, true);
+    assert.equal(fs.statSync(target).mode & 0o777, 0o640);
+  },
+);
 
-test("refusal retry rescue is opt-in and invalid values fall back", t => {
+test("refusal retry rescue is opt-in and invalid values fall back", (t) => {
   const { home, file } = fixture(t);
   assert.equal(readTuning(home).refusalRetryEffort, "");
-  for (const [saved, expected] of [["off", "off"], ["low", "low"], ["HIGH", "high"], ["", ""], ["invalid", ""], [42, ""]]) {
+  for (const [saved, expected] of [
+    ["off", "off"],
+    ["low", "low"],
+    ["HIGH", "high"],
+    ["", ""],
+    ["invalid", ""],
+    [42, ""],
+  ]) {
     fs.writeFileSync(file, JSON.stringify({ refusalRetryEffort: saved }));
     assert.equal(readTuning(home).refusalRetryEffort, expected, String(saved));
   }

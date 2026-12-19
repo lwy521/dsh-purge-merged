@@ -9,6 +9,7 @@ import {
 import { useT } from "../shared/locale.js";
 import { warnNeedPrompt, rulesApi } from "../api/client.js";
 import { formatSize, noticeNode, Btn } from "./primitives.js";
+import { EmptyEditorHint } from "./empty-editor.js";
 import { clientCurrentCwd, useCurrentCwd } from "../state/session-context.js";
 
 export const TARGETS = ["AGENTS.md", "CLAUDE.md"];
@@ -504,7 +505,11 @@ export function RulesSection() {
                   noticeNode(notice),
                 ),
               ]
-            : h("div", { className: "dshpp-editor-empty" }, t("rules.pick")),
+            : h(EmptyEditorHint, {
+                kind: "rule",
+                title: t("rules.pick"),
+                hint: t("rules.pickHint"),
+              }),
         ),
       ),
     ),

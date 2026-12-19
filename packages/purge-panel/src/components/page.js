@@ -1,13 +1,17 @@
 // Full-page shell for the left sidebar entry. Replaces the old right-sidebar
 // drawer: same components, but laid out like a DSH settings page (host font,
 // host tokens, one column, explanations in "?" tips instead of paragraphs).
-import { h, useState, useCallback } from "../shared/react.js";
+import { h, useState, useCallback, useEffect } from "../shared/react.js";
 import { PURGE_CSS, NATIVE_CSS, PAGE_CSS } from "../styles/index.js";
 import { compatibilityLevelText, useT } from "../shared/locale.js";
+import { apiJson, unavailableStatus } from "../api/client.js";
+import { visibleInterval } from "../shared/polling.js";
 import { PresetSettings } from "./preset-settings.js";
 import { InjectSettings } from "./inject-settings.js";
 import { Btn, HelpTip } from "./primitives.js";
 import { patchEvidence, patchGroupCounts } from "./patch-status.js";
+// 页头常驻健康徽标取材于 ZiDuNet/dsh-purge v1.3.1 (752e6648, Apache-2.0)。
+import { PatchHealthBadge } from "./patch-health-badge.js";
 import { PurgifySection } from "./settings-form.js";
 import { RulesSection } from "./rules.js";
 import { SkillsSection } from "./skills.js";
@@ -114,6 +118,135 @@ export function StatusStrip({ info }) {
   );
 }
 
+const LAYOUT_GLYPHS = {
+  ok: ["M22 11.08V12a10 10 0 1 1-5.93-9.14", "m9 11 3 3L22 4"],
+  warn: [
+    "M10.29 3.86 2.4 17.5A2 2 0 0 0 4.14 20.5h15.72a2 2 0 0 0 1.74-3L13.71 3.86a2 2 0 0 0-3.42 0Z",
+    "M12 9v4",
+    "M12 17h.01",
+  ],
+  bad: ["M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z", "m15 9-6 6", "m9 9 6 6"],
+  neutral: [
+    "M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z",
+    "M12 11v5",
+    "M12 8h.01",
+  ],
+};
+
+function LayoutGlyph({ tone }) {
+  const name = LAYOUT_GLYPHS[tone] ? tone : "neutral";
+  return h(
+    "span",
+    { className: "dshpp-layout-icon", "aria-hidden": "true" },
+    h(
+      "svg",
+      {
+        viewBox: "0 0 24 24",
+        width: 18,
+        height: 18,
+        fill: "none",
+        stroke: "currentColor",
+        strokeWidth: 2,
+        strokeLinecap: "round",
+        strokeLinejoin: "round",
+      },
+      ...LAYOUT_GLYPHS[name].map((d, index) => h("path", { key: index, d })),
+    ),
+  );
+}
+
+/**
+ * 换包与启动入口的语义提示。成功只代表入口已确认；黄色保留待确认/进行中，
+ * 红色只给真实失败和读取错误。原始诊断永远保留，只收敛排版与字号。
+ */
+function LayoutBanner({
+  tone,
+  title,
+  badge,
+  lead,
+  note,
+  rows = [],
+  expandable = false,
+  extraClass = "",
+}) {
+  const visibleRows = rows.filter(Boolean);
+  const content = h(
+    "div",
+    { className: "dshpp-layout-body" },
+    lead ? h("p", { className: "dshpp-layout-lead" }, lead) : null,
+    note ? h("p", { className: "dshpp-layout-emphasis" }, note) : null,
+    visibleRows.length
+      ? h(
+          "div",
+          { className: "dshpp-layout-rows" },
+          ...visibleRows.map(([key, value]) =>
+            h(
+              "div",
+              { className: "dshpp-layout-row", key },
+              h("span", { className: "dshpp-layout-key" }, key),
+              h("span", { className: "dshpp-layout-value" }, value),
+            ),
+          ),
+        )
+      : null,
+  );
+  const heading = [
+    h(
+      "span",
+      { className: "dshpp-layout-heading", key: "heading" },
+      h("strong", { key: "title" }, title),
+    ),
+    badge
+      ? h("span", { className: "dshpp-layout-badge", key: "badge" }, badge)
+      : null,
+  ];
+  const classes =
+    "dshpp-layout-details dshpp-layout-banner is-" +
+    tone +
+    (extraClass ? " " + extraClass : "");
+  if (expandable)
+    return h(
+      "details",
+      { className: classes },
+      h(
+        "summary",
+        null,
+        h(LayoutGlyph, { tone }),
+        ...heading,
+        h(
+          "span",
+          { className: "dshpp-layout-chevron", "aria-hidden": "true" },
+          h(
+            "svg",
+            {
+              viewBox: "0 0 24 24",
+              width: 16,
+              height: 16,
+              fill: "none",
+              stroke: "currentColor",
+              strokeWidth: 2,
+              strokeLinecap: "round",
+              strokeLinejoin: "round",
+            },
+            h("path", { d: "m6 9 6 6 6-6" }),
+          ),
+        ),
+      ),
+      content,
+    );
+  return h(
+    "div",
+    { className: classes + " dshpp-layout-static", role: "status" },
+    h(
+      "div",
+      { className: "dshpp-layout-head" },
+      h(LayoutGlyph, { tone }),
+      ...heading,
+    ),
+    content,
+  );
+}
+
 /** 磁盘归档与进程入口分别呈现；不能从磁盘写入推断运行时已加载。 */
 export function LiangshenNotice({ info }) {
   const result = info?.liangshen_prompt;
@@ -158,7 +291,7 @@ export function LayoutNotice({ info }) {
   if (info.host_layout?.family === "tauri") {
     return h(
       "p",
-      { className: "dshpp-note", role: "status" },
+      { className: "dshpp-note dshpp-layout-inline-note", role: "status" },
       info.host_layout.note,
     );
   }
@@ -190,10 +323,9 @@ export function LayoutNotice({ info }) {
     expired: "换包已过期。" + retry,
     helper_stopped: "助手已停止或未确认启动，请核对启动日志。" + retry,
   }[phase];
-  const handoff = phase ? ` 换包状态：${action || phase}。` : "";
   const failure = info.asar_handoff?.error;
-  const detail = info.asar_handoff?.detail
-    ? ` 详情：${info.asar_handoff.detail}${failure?.win32_code != null ? `（Windows 错误 ${failure.win32_code}）` : ""}`
+  const rawDetail = info.asar_handoff?.detail
+    ? `${info.asar_handoff.detail}${failure?.win32_code != null ? `（Windows 错误 ${failure.win32_code}）` : ""}`
     : "";
   const layout = info.host_layout;
   if (
@@ -213,19 +345,14 @@ export function LayoutNotice({ info }) {
     !info.asar_handoff.error &&
     !info.asar_handoff.detail
   ) {
-    return h(
-      "details",
-      { className: "dshpp-layout-details" },
-      h("summary", null, "换包状态：不适用（Web 宿主）"),
-      h(
-        "p",
-        { className: "dshpp-note" },
-        "Web 服务无需桌面归档换包。原始诊断：",
-        layout.state,
-        " / ",
-        info.asar_handoff.phase,
-      ),
-    );
+    return h(LayoutBanner, {
+      tone: "neutral",
+      title: "不适用（Web 宿主）",
+      badge: "无需换包",
+      lead: "Web 服务无需桌面归档换包。原始诊断已原样保留。",
+      rows: [["宿主诊断", `${layout.state} / ${info.asar_handoff.phase}`]],
+      expandable: true,
+    });
   }
   const confirmed =
     info.host_layout?.state === "unpacked_entry" &&
@@ -235,12 +362,23 @@ export function LayoutNotice({ info }) {
     info.host_layout?.disk?.archive_exists === true
       ? " 目标磁盘仍有 app.asar。"
       : "";
+  // 宿主有时已把归档事实写进说明；同一句事实只展示一次。
+  const leadText =
+    diskNote && !note.includes("app.asar") ? note + diskNote : note;
   const failed = [
     "failed",
     "expired",
     "helper_stopped",
     "unreadable",
     "backup_missing",
+  ].includes(phase);
+  const errored = failed || Boolean(layout?.errors?.length);
+  const ongoing = [
+    "starting",
+    "ready",
+    "waiting_for_quit",
+    "waiting_for_unlock",
+    "moving",
   ].includes(phase);
   const warning =
     failed && (sealed || layout?.disk?.archive_exists)
@@ -256,24 +394,40 @@ export function LayoutNotice({ info }) {
     (layout?.disk?.runtime_link !== undefined &&
       layout.disk.runtime_link !== false)
   ) {
-    return h(
-      "p",
-      { className: "dshpp-warn", role: "status" },
-      handoff,
-      note,
-      diskNote,
-      warning,
-      detail,
-    );
+    return h(LayoutBanner, {
+      tone: errored ? "bad" : "warn",
+      extraClass: "dshpp-warn",
+      title: errored
+        ? "换包未完成"
+        : ongoing
+          ? "换包正在进行"
+          : "换包状态需要留意",
+      badge: errored ? "需要处理" : ongoing ? "进行中" : "请留意",
+      lead: leadText,
+      note: warning
+        ? warning.trim()
+        : layout?.errors?.length
+          ? `布局读取出现 ${layout.errors.length} 项异常，请展开宿主诊断核对。`
+          : "",
+      rows: [
+        phase ? ["换包状态", action || phase] : null,
+        rawDetail ? ["原始详情", rawDetail] : null,
+      ],
+    });
   }
-  // 换包正常时只留一行确认，说明折进 details：它讲的是"入口不代表已重载"，
-  // 属于常驻解释，不该每次都占一行注意力。
-  return h(
-    "details",
-    { className: "dshpp-layout-details" },
-    h("summary", null, "✓ 已从解包目录启动（换包完成）"),
-    h("p", { className: "dshpp-note" }, note, diskNote, handoff, detail),
-  );
+  // 绿色仅表示“入口已确认 + 归档已移走”。它不宣称磁盘写入已加载，这一解释
+  // 留在可展开正文里；标题和徽章保持紧凑，不再把整段诊断堆成一行大字。
+  return h(LayoutBanner, {
+    tone: "ok",
+    title: "已从解包目录启动",
+    badge: "换包完成",
+    lead: note,
+    rows: [
+      action ? ["换包状态", action] : null,
+      rawDetail ? ["原始详情", rawDetail] : null,
+    ],
+    expandable: true,
+  });
 }
 
 /** 界面与后端不是同一份包时，必须显眼提示——否则用户会以为设置没生效。 */
@@ -312,6 +466,34 @@ export function PurgePage() {
       setVisited({ status: true });
     }
   }, []);
+  // 状态页由 PurgifySection 自己刷新；在其他页签保留同一份健康摘要，
+  // 只在页面可见时低频补查，切回前台立即刷新（见 shared/polling.js）。
+  useEffect(() => {
+    if (tab === "status") return undefined;
+    let alive = true;
+    const stop = visibleInterval(() => {
+      apiJson("/dsh-purge/status")
+        .then((s) => {
+          if (!alive) return;
+          mergeInfo(
+            s?.ok
+              ? s
+              : {
+                  ok: false,
+                  error: s?.error || "状态接口没有返回可用的补丁信息",
+                },
+          );
+        })
+        .catch((error) => {
+          // 不把上一次的绿色摘要永久留在页头；下一拍成功会自动恢复。
+          if (alive) mergeInfo(unavailableStatus(error));
+        });
+    }, 15000);
+    return () => {
+      alive = false;
+      stop();
+    };
+  }, [tab, mergeInfo]);
   const active = TABS.find((row) => row[0] === tab) || TABS[0];
   return h(
     "div",
@@ -320,7 +502,7 @@ export function PurgePage() {
     h(
       "header",
       { className: "dshpp-page-head" },
-      h("span", { className: "dshpp-page-glyph" }, h(PurgeGlyph, { size: 20 })),
+      h("span", { className: "dshpp-page-glyph" }, h(PurgeGlyph, { size: 19 })),
       h(
         "div",
         { className: "dshpp-page-title" },
@@ -338,6 +520,8 @@ export function PurgePage() {
             : null,
         ),
       ),
+      // 取材于 ZiDuNet/dsh-purge v1.3.1 PromptHealthBadge；点击回到状态页。
+      h(PatchHealthBadge, { info, onSelect: select }),
     ),
     h(VersionNotice, { info }),
     h(LayoutNotice, { info }),

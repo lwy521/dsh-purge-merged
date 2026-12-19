@@ -14,6 +14,7 @@ import {
   skillsRouteMissing,
   skillsApi,
 } from "../api/client.js";
+import { EmptyEditorHint } from "./empty-editor.js";
 import { formatSize, noticeNode, Btn } from "./primitives.js";
 
 export function skillUiAllowed(d) {
@@ -465,7 +466,11 @@ export function SkillsSection() {
                 noticeNode(notice),
               ),
             ]
-          : h("div", { className: "dshpp-editor-empty" }, t("skills.pick")),
+          : h(EmptyEditorHint, {
+              kind: "skill",
+              title: t("skills.pick"),
+              hint: t("skills.pickHint"),
+            }),
       ),
     ),
   );

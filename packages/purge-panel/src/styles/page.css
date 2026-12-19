@@ -1507,12 +1507,15 @@ label.dshpp-scope-row {
 
 /* 页头与页签 */
 .dshpp-page .dshpp-page-head {
-  gap: 13px;
+  gap: 12px;
+}
+.dshpp-page > .dshpp-page-head {
+  margin-bottom: 6px;
 }
 .dshpp-page .dshpp-page-glyph {
-  width: 42px;
-  height: 42px;
-  border-radius: 13px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
   border-color: color-mix(in srgb, var(--pg-accent) 28%, var(--pg-hairline));
   background: linear-gradient(
     145deg,
@@ -1523,23 +1526,173 @@ label.dshpp-scope-row {
   box-shadow: 0 1px 0 color-mix(in srgb, var(--dshpp-fg) 9%, transparent) inset;
 }
 .dshpp-page .dshpp-page-title h1 {
-  font-size: 23px;
-  font-weight: 680;
-  line-height: 1.25;
+  font-size: 21px;
+  font-weight: 660;
+  line-height: 1.28;
   letter-spacing: -0.02em;
 }
 .dshpp-page .dshpp-page-title p {
-  margin-top: 4px;
-  font-size: 13px;
+  margin-top: 3px;
+  font-size: 12.5px;
   color: var(--dshpp-mute);
 }
 .dshpp-page .dshpp-page-ver {
   border: 0;
   padding: 2px 9px;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 600;
   color: var(--pg-accent-text);
   background: var(--pg-accent-soft);
+}
+/* 页头常驻健康徽标。
+   功能与状态分级取材于 ZiDuNet/dsh-purge v1.3.1 (752e6648, Apache-2.0)
+   client.js:9028–9066 PromptHealthBadge；布局、配色与主题变量按本 fork 重写。 */
+.dshpp-page .dshpp-page-head {
+  flex-wrap: wrap;
+  row-gap: 10px;
+}
+.dshpp-page .dshpp-page-title {
+  flex: 1 1 220px;
+}
+.dshpp-page .dshpp-head-health {
+  --health-tone: var(--dshpp-mute);
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+  max-width: 100%;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 5px 10px 5px 11px;
+  border: 1px solid
+    color-mix(in srgb, var(--health-tone) 32%, var(--pg-hairline));
+  border-radius: 999px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--health-tone) 13%, var(--pg-surface-raised)),
+    color-mix(in srgb, var(--health-tone) 5%, var(--pg-surface))
+  );
+  color: color-mix(in srgb, var(--health-tone) 82%, var(--dshpp-fg));
+  font: inherit;
+  line-height: 1.2;
+  cursor: pointer;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 8%, transparent) inset,
+    0 3px 12px color-mix(in srgb, var(--health-tone) 8%, transparent);
+  transition:
+    border-color 0.16s ease,
+    box-shadow 0.16s ease,
+    transform 0.16s ease;
+}
+.dshpp-page .dshpp-head-health:hover {
+  border-color: color-mix(in srgb, var(--health-tone) 52%, var(--pg-hairline));
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 10%, transparent) inset,
+    0 5px 16px color-mix(in srgb, var(--health-tone) 13%, transparent);
+}
+.dshpp-page .dshpp-head-health:active {
+  transform: translateY(1px);
+}
+.dshpp-page .dshpp-head-health:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--health-tone) 70%, transparent);
+  outline-offset: 2px;
+}
+.dshpp-page .dshpp-head-health.is-ok {
+  --health-tone: var(--pg-ok);
+}
+.dshpp-page .dshpp-head-health.is-warn {
+  --health-tone: var(--pg-warn);
+}
+.dshpp-page .dshpp-head-health.is-bad {
+  --health-tone: var(--dshpp-bad);
+}
+.dshpp-page .dshpp-head-health.is-unknown,
+.dshpp-page .dshpp-head-health.is-loading {
+  --health-tone: var(--pg-accent-text);
+}
+.dshpp-page .dshpp-head-health.is-muted {
+  --health-tone: var(--dshpp-mute);
+  background: var(--pg-surface);
+  box-shadow: none;
+}
+.dshpp-page .dshpp-head-health-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--health-tone);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--health-tone) 14%, transparent);
+}
+.dshpp-page .dshpp-head-health.is-ok .dshpp-head-health-dot {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, var(--health-tone) 15%, transparent),
+    0 0 8px color-mix(in srgb, var(--health-tone) 42%, transparent);
+}
+.dshpp-page .dshpp-head-health.is-loading .dshpp-head-health-dot {
+  animation: dshpp-health-breathe 1.4s ease-in-out infinite;
+}
+.dshpp-page .dshpp-head-health-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-head-health-copy strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12.5px;
+  font-weight: 640;
+  letter-spacing: 0.005em;
+}
+.dshpp-page .dshpp-head-health-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--health-tone) 13%, transparent);
+  color: var(--health-tone);
+  font-size: 11px;
+  font-weight: 680;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+@container purge-page (max-width: 560px) {
+  .dshpp-page .dshpp-head-health {
+    margin-left: 50px;
+  }
+}
+@container purge-page (max-width: 380px) {
+  .dshpp-page .dshpp-head-health {
+    margin-left: 0;
+  }
+}
+@keyframes dshpp-health-breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.86);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dshpp-page .dshpp-head-health.is-loading .dshpp-head-health-dot {
+    animation: none;
+    opacity: 0.75;
+    transform: none;
+  }
+  .dshpp-page .dshpp-head-health {
+    transition: none;
+  }
+  .dshpp-page .dshpp-head-health:active {
+    transform: none;
+  }
 }
 .dshpp-page .dshpp-page-tabs {
   width: fit-content;
@@ -2761,5 +2914,1316 @@ label.dshpp-scope-row {
   }
   .dshpp-page .dshpp-maint-footnote {
     margin-top: -5px !important;
+  }
+}
+
+/* ── 提示词工作台：总览、总开关、三层路由与会话排除 ─────────────────────
+   颜色全部由主题前景色与强调色派生，不绑定特定明暗主题。宽屏三卡并排，
+   容器变窄时先两列再单列，所有交互仍走宿主 configEditor。 */
+.dshpp-page .dshpp-inject-page {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  min-width: 0;
+}
+.dshpp-page .dshpp-inject-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  min-width: 0;
+  padding: 20px 22px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 18px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--dshpp-fg) 5%, transparent),
+    color-mix(in srgb, var(--dshpp-fg) 2%, transparent)
+  );
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 4%, transparent) inset,
+    0 8px 24px rgb(0 0 0 / 8%);
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.dshpp-page .dshpp-inject-hero.is-on,
+.dshpp-page .dshpp-inject-hero.is-saving {
+  border-color: color-mix(in srgb, var(--pg-accent) 19%, var(--pg-hairline));
+  background:
+    radial-gradient(
+      90% 190% at 0% 0%,
+      color-mix(in srgb, var(--pg-accent) 15%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--dshpp-fg) 4.8%, transparent),
+      color-mix(in srgb, var(--dshpp-fg) 1.8%, transparent)
+    );
+}
+.dshpp-page .dshpp-inject-hero.is-error {
+  border-color: color-mix(in srgb, var(--dshpp-bad) 26%, var(--pg-hairline));
+  background:
+    radial-gradient(
+      90% 180% at 0% 0%,
+      color-mix(in srgb, var(--dshpp-bad) 10%, transparent),
+      transparent 58%
+    ),
+    linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--dshpp-fg) 4%, transparent),
+      color-mix(in srgb, var(--dshpp-fg) 1.5%, transparent)
+    );
+}
+.dshpp-page .dshpp-inject-hero-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 26%, var(--pg-hairline));
+  border-radius: 14px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--pg-accent) 19%, transparent),
+    color-mix(in srgb, var(--pg-accent) 8%, transparent)
+  );
+  color: var(--pg-accent-text);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 16%, transparent) inset,
+    0 4px 12px color-mix(in srgb, var(--pg-accent) 12%, transparent);
+}
+.dshpp-page .dshpp-inject-hero.is-off .dshpp-inject-hero-icon,
+.dshpp-page .dshpp-inject-hero.is-loading .dshpp-inject-hero-icon {
+  border-color: var(--pg-hairline);
+  background: var(--pg-surface-raised);
+  color: var(--dshpp-mute);
+  box-shadow: none;
+}
+.dshpp-page .dshpp-inject-hero.is-error .dshpp-inject-hero-icon {
+  border-color: color-mix(in srgb, var(--dshpp-bad) 25%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--dshpp-bad) 10%, transparent);
+  color: var(--dshpp-bad);
+  box-shadow: none;
+}
+.dshpp-page .dshpp-inject-svg {
+  display: block;
+  flex: none;
+}
+.dshpp-page .dshpp-inject-hero-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dshpp-page .dshpp-inject-eyebrow {
+  display: block;
+  margin-bottom: 2px;
+  color: var(--pg-accent-text);
+  font-size: 10.8px;
+  font-weight: 650;
+  letter-spacing: 0.11em;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+.dshpp-page .dshpp-inject-hero:is(.is-off, .is-loading) .dshpp-inject-eyebrow,
+.dshpp-page .dshpp-inject-hero.is-error .dshpp-inject-eyebrow {
+  color: var(--dshpp-mute);
+}
+.dshpp-page .dshpp-inject-hero h3 {
+  margin: 0;
+  color: var(--dshpp-fg);
+  font-size: 20.5px;
+  font-weight: 680;
+  letter-spacing: -0.015em;
+  line-height: 1.35;
+}
+.dshpp-page .dshpp-inject-hero p {
+  max-width: 790px;
+  margin: 4px 0 0;
+  color: var(--dshpp-mute);
+  font-size: 12.8px;
+  line-height: 1.7;
+}
+.dshpp-page .dshpp-inject-hero-status {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  flex: none;
+  gap: 7px;
+  min-height: 28px;
+  margin-left: auto;
+  padding: 4px 11px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 999px;
+  background: var(--pg-surface);
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+  font-weight: 620;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-inject-hero-status i {
+  display: block;
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.58;
+}
+.dshpp-page .dshpp-inject-hero-status.is-on {
+  border-color: color-mix(in srgb, var(--dshpp-ok) 30%, transparent);
+  background: color-mix(in srgb, var(--dshpp-ok) 9%, transparent);
+  color: var(--pg-ok);
+}
+.dshpp-page .dshpp-inject-hero-status.is-on i {
+  opacity: 1;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dshpp-ok) 14%, transparent);
+}
+.dshpp-page .dshpp-inject-hero-status.is-saving,
+.dshpp-page .dshpp-inject-hero-status.is-loading {
+  border-color: color-mix(in srgb, var(--pg-accent) 28%, transparent);
+  background: var(--pg-accent-soft);
+  color: var(--pg-accent-text);
+}
+.dshpp-page .dshpp-inject-hero-status.is-saving i,
+.dshpp-page .dshpp-inject-hero-status.is-loading i {
+  opacity: 1;
+  animation: dshpp-inject-pulse 1.05s ease-in-out infinite;
+}
+.dshpp-page .dshpp-inject-hero-status.is-error {
+  border-color: color-mix(in srgb, var(--dshpp-bad) 30%, transparent);
+  background: color-mix(in srgb, var(--dshpp-bad) 9%, transparent);
+  color: var(--dshpp-bad);
+}
+.dshpp-page .dshpp-inject-hero-status.is-error i {
+  opacity: 1;
+}
+.dshpp-page .dshpp-inject-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 13px;
+  border: 1px solid color-mix(in srgb, var(--dshpp-ok) 24%, var(--pg-hairline));
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dshpp-ok) 7%, transparent);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.dshpp-page .dshpp-inject-feedback.is-error {
+  border-color: color-mix(in srgb, var(--dshpp-bad) 26%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--dshpp-bad) 7%, transparent);
+}
+.dshpp-page .dshpp-inject-feedback-mark {
+  display: inline-grid;
+  place-content: center;
+  flex: none;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--dshpp-ok) 16%, transparent);
+  color: var(--pg-ok);
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1;
+}
+.dshpp-page .dshpp-inject-feedback.is-error .dshpp-inject-feedback-mark {
+  background: color-mix(in srgb, var(--dshpp-bad) 16%, transparent);
+  color: var(--dshpp-bad);
+}
+.dshpp-page .dshpp-inject-feedback .dshpp-notice {
+  color: var(--pg-ok);
+  font-size: inherit;
+  line-height: inherit;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-inject-feedback.is-error .dshpp-notice {
+  color: var(--dshpp-bad);
+}
+.dshpp-page .dshpp-inject-state {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 84px;
+  padding: 18px 20px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dshpp-fg) 3.4%, transparent),
+    color-mix(in srgb, var(--dshpp-fg) 1.6%, transparent)
+  );
+  color: var(--dshpp-mute);
+  font-size: 13px;
+  line-height: 1.65;
+}
+.dshpp-page .dshpp-inject-state.is-error {
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px 14px;
+  border-color: color-mix(in srgb, var(--dshpp-bad) 24%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--dshpp-bad) 5%, transparent);
+}
+.dshpp-page .dshpp-inject-state-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  border: 1px solid color-mix(in srgb, var(--dshpp-bad) 24%, transparent);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-bad) 10%, transparent);
+  color: var(--dshpp-bad);
+}
+.dshpp-page .dshpp-inject-state-copy {
+  display: flex;
+  flex: 1 1 260px;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-inject-state-copy strong {
+  color: var(--dshpp-fg);
+  font-size: 13.5px;
+  font-weight: 640;
+}
+.dshpp-page .dshpp-inject-state-copy .dshpp-notice {
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-inject-state .dshpp-btn {
+  margin-left: auto;
+}
+.dshpp-page .dshpp-inject-spinner {
+  display: block;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--pg-hairline);
+  border-top-color: var(--pg-accent);
+  border-radius: 50%;
+  animation: dshpp-inject-spin 0.8s linear infinite;
+}
+.dshpp-page .dshpp-inject-grid {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 0.94fr) minmax(0, 1.08fr)
+    minmax(0, 1.04fr);
+  align-items: stretch;
+  gap: 14px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-inject-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 18px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 16px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dshpp-fg) 4%, transparent),
+    color-mix(in srgb, var(--dshpp-fg) 1.6%, transparent)
+  );
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 4.5%, transparent) inset,
+    0 8px 22px rgb(0 0 0 / 8%);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+.dshpp-page .dshpp-inject-master.is-on {
+  border-color: color-mix(in srgb, var(--pg-accent) 20%, var(--pg-hairline));
+  background:
+    radial-gradient(
+      100% 70% at 100% 0%,
+      color-mix(in srgb, var(--pg-accent) 8%, transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--dshpp-fg) 4.1%, transparent),
+      color-mix(in srgb, var(--dshpp-fg) 1.7%, transparent)
+    );
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 5%, transparent) inset,
+    0 10px 26px color-mix(in srgb, var(--pg-accent) 7%, rgb(0 0 0 / 8%));
+}
+.dshpp-page .dshpp-inject-master.is-on::before {
+  position: absolute;
+  top: 0;
+  right: 22px;
+  left: 22px;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--pg-accent) 55%, transparent),
+    transparent
+  );
+  content: "";
+  pointer-events: none;
+}
+.dshpp-page .dshpp-inject-card-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-inject-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 20%, var(--pg-hairline));
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--pg-accent) 9%, transparent);
+  color: var(--pg-accent-text);
+}
+.dshpp-page .dshpp-inject-master.is-off .dshpp-inject-card-icon {
+  border-color: var(--pg-hairline);
+  background: var(--pg-surface-raised);
+  color: var(--dshpp-mute);
+}
+.dshpp-page .dshpp-inject-card-head h4 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--dshpp-fg);
+  font-size: 14px;
+  font-weight: 650;
+  letter-spacing: 0.005em;
+  line-height: 1.45;
+}
+.dshpp-page .dshpp-inject-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 999px;
+  background: var(--pg-surface);
+  color: var(--dshpp-mute);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-inject-badge.is-on {
+  border-color: color-mix(in srgb, var(--dshpp-ok) 30%, transparent);
+  background: color-mix(in srgb, var(--dshpp-ok) 9%, transparent);
+  color: var(--pg-ok);
+}
+.dshpp-page .dshpp-inject-badge.is-accent {
+  border-color: color-mix(in srgb, var(--pg-accent) 23%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--pg-accent) 9%, transparent);
+  color: var(--pg-accent-text);
+}
+.dshpp-page .dshpp-inject-badge.is-off,
+.dshpp-page .dshpp-inject-badge.is-neutral {
+  background: color-mix(in srgb, var(--dshpp-fg) 3.5%, transparent);
+  color: var(--dshpp-mute);
+}
+.dshpp-page .dshpp-inject-card-desc {
+  margin: 10px 0 0;
+  color: var(--dshpp-mute);
+  font-size: 12.2px;
+  line-height: 1.68;
+}
+
+/* 统一的高对比度拨动开关：覆盖整页复选框的方形默认外观。 */
+.dshpp-page .dshpp-inject-page input[type="checkbox"][role="switch"] {
+  appearance: none;
+  -webkit-appearance: none;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  box-sizing: border-box;
+  width: 42px;
+  min-width: 42px;
+  height: 24px;
+  margin: 0;
+  padding: 2px;
+  border: 1px solid var(--pg-hairline-strong);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dshpp-fg) 15%, transparent);
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    opacity 0.15s ease;
+}
+.dshpp-page .dshpp-inject-page input[type="checkbox"][role="switch"]::before {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow:
+    0 1px 3px rgb(0 0 0 / 32%),
+    0 0 0 0.5px rgb(0 0 0 / 12%);
+  clip-path: none;
+  content: "";
+  opacity: 0.96;
+  transform: translateX(0);
+  transition:
+    transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 0.18s ease;
+}
+.dshpp-page .dshpp-inject-page input[type="checkbox"][role="switch"]:checked {
+  border-color: var(--pg-accent);
+  background: var(--pg-accent);
+}
+.dshpp-page
+  .dshpp-inject-page
+  input[type="checkbox"][role="switch"]:checked::before {
+  background: #fff;
+  clip-path: none;
+  opacity: 1;
+  transform: translateX(18px);
+}
+.dshpp-page .dshpp-inject-master-row:hover input[role="switch"]:not(:disabled),
+.dshpp-page .dshpp-inject-layer-row:hover input[role="switch"]:not(:disabled) {
+  border-color: color-mix(in srgb, var(--pg-accent) 54%, var(--pg-hairline));
+}
+.dshpp-page
+  .dshpp-inject-page
+  .dshpp-inject-master-row:hover
+  input[role="switch"]:checked,
+.dshpp-page
+  .dshpp-inject-page
+  .dshpp-inject-layer-row:hover
+  input[role="switch"]:checked {
+  border-color: var(--pg-accent);
+}
+.dshpp-page
+  .dshpp-inject-page
+  input[type="checkbox"][role="switch"]:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--pg-accent) 62%, transparent);
+  outline-offset: 3px;
+}
+.dshpp-page .dshpp-inject-page input[type="checkbox"][role="switch"]:disabled {
+  cursor: wait;
+  opacity: 0.48;
+}
+.dshpp-page .dshpp-inject-master-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 58px;
+  margin-top: 15px;
+  padding: 11px 12px 11px 15px;
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 24%, var(--pg-hairline));
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--pg-accent) 6.5%, transparent);
+  color: var(--dshpp-fg);
+  font-size: 13.5px;
+  font-weight: 640;
+  line-height: 1.45;
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease,
+    opacity 0.16s ease;
+}
+.dshpp-page .dshpp-inject-master.is-off .dshpp-inject-master-row {
+  border-color: var(--pg-hairline);
+  background: color-mix(in srgb, var(--dshpp-fg) 3%, transparent);
+}
+.dshpp-page .dshpp-inject-master-row:hover {
+  border-color: color-mix(in srgb, var(--pg-accent) 42%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--pg-accent) 10%, transparent);
+}
+.dshpp-page .dshpp-inject-master.is-off .dshpp-inject-master-row:hover {
+  border-color: var(--pg-hairline-strong);
+  background: var(--pg-surface-raised);
+}
+.dshpp-page .dshpp-inject-master-row:has(input:disabled) {
+  cursor: wait;
+  opacity: 0.68;
+}
+.dshpp-page .dshpp-inject-toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-left: auto;
+}
+.dshpp-page .dshpp-inject-offnote {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid
+    color-mix(in srgb, var(--dshpp-warn) 24%, var(--pg-hairline));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-warn) 7%, transparent);
+  color: var(--dshpp-fg);
+  font-size: 12px;
+  line-height: 1.65;
+}
+.dshpp-page .dshpp-inject-summary {
+  margin-top: 13px;
+  padding: 1px 11px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.4%, transparent);
+}
+.dshpp-page .dshpp-inject-summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  font-size: 11.8px;
+  line-height: 1.5;
+}
+.dshpp-page .dshpp-inject-summary-row + .dshpp-inject-summary-row {
+  border-top: 1px solid color-mix(in srgb, var(--dshpp-fg) 7%, transparent);
+}
+.dshpp-page .dshpp-inject-summary-row > span {
+  flex: none;
+  color: var(--dshpp-mute);
+}
+.dshpp-page .dshpp-inject-summary-row strong {
+  min-width: 0;
+  color: var(--dshpp-fg);
+  font-weight: 600;
+  text-align: right;
+}
+.dshpp-page .dshpp-inject-summary-row strong.is-accent {
+  color: var(--pg-accent-text);
+}
+.dshpp-page .dshpp-inject-summary-row strong.is-muted {
+  color: var(--dshpp-mute);
+  font-weight: 560;
+}
+.dshpp-page .dshpp-inject-meter-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: auto;
+  padding-top: 15px;
+  color: var(--dshpp-mute);
+  font-size: 11.8px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.5;
+}
+.dshpp-page .dshpp-inject-meter {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+}
+.dshpp-page .dshpp-inject-meter i {
+  display: block;
+  width: 18px;
+  height: 5px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--dshpp-fg) 12%, transparent);
+  transition: background 0.18s ease;
+}
+.dshpp-page .dshpp-inject-meter i.is-on {
+  background: var(--pg-accent);
+}
+.dshpp-page .dshpp-inject-layer-list {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+.dshpp-page .dshpp-inject-layer-row {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 58px;
+  padding: 9px 10px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.6%, transparent);
+  cursor: pointer;
+  transition:
+    background 0.16s ease,
+    border-color 0.16s ease;
+}
+.dshpp-page .dshpp-inject-layer-row.is-on {
+  border-color: color-mix(in srgb, var(--pg-accent) 17%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--pg-accent) 4.5%, transparent);
+}
+.dshpp-page .dshpp-inject-layer-row:hover {
+  border-color: var(--pg-hairline-strong);
+  background: var(--pg-surface-raised);
+}
+.dshpp-page .dshpp-inject-layer-row.is-on:hover {
+  border-color: color-mix(in srgb, var(--pg-accent) 32%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--pg-accent) 8%, transparent);
+}
+.dshpp-page .dshpp-inject-layer-row:has(input:disabled) {
+  cursor: wait;
+}
+.dshpp-page .dshpp-inject-layer-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 9px;
+  background: var(--pg-surface);
+  color: var(--dshpp-mute);
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+.dshpp-page .dshpp-inject-layer-row.is-on .dshpp-inject-layer-icon {
+  border-color: color-mix(in srgb, var(--pg-accent) 23%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--pg-accent) 11%, transparent);
+  color: var(--pg-accent-text);
+}
+.dshpp-page .dshpp-inject-layer-copy {
+  display: block;
+  min-width: 0;
+}
+.dshpp-page .dshpp-inject-layer-copy strong {
+  display: block;
+  color: var(--dshpp-fg);
+  font-size: 12.8px;
+  font-weight: 630;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-inject-layer-copy small {
+  display: block;
+  margin-top: 2px;
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+  font-weight: 400;
+  line-height: 1.45;
+}
+.dshpp-page .dshpp-inject-session-box {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  margin-top: 14px;
+}
+.dshpp-page .dshpp-inject-sessions {
+  display: block;
+  width: 100%;
+  height: 124px;
+  min-height: 112px;
+  padding: 11px 12px;
+  border: 1px solid var(--pg-hairline-strong);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--dshpp-fg) 3.8%, transparent);
+  color: var(--dshpp-fg);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.2px;
+  line-height: 1.7;
+  resize: vertical;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 8%) inset;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease,
+    box-shadow 0.16s ease;
+}
+.dshpp-page .dshpp-inject-sessions::placeholder {
+  color: color-mix(in srgb, var(--dshpp-mute) 76%, transparent);
+}
+.dshpp-page .dshpp-inject-sessions:hover:not(:disabled) {
+  border-color: color-mix(in srgb, var(--dshpp-fg) 28%, transparent);
+}
+.dshpp-page .dshpp-inject-sessions:focus-visible {
+  border-color: color-mix(in srgb, var(--pg-accent) 58%, var(--pg-hairline));
+  outline: 2px solid color-mix(in srgb, var(--pg-accent) 32%, transparent);
+  outline-offset: 1px;
+  background: color-mix(in srgb, var(--dshpp-fg) 4.5%, transparent);
+}
+.dshpp-page .dshpp-inject-sessions:disabled {
+  cursor: wait;
+  opacity: 0.56;
+}
+.dshpp-page .dshpp-inject-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+  min-height: 24px;
+}
+.dshpp-page .dshpp-inject-chip {
+  display: inline-block;
+  max-width: 150px;
+  padding: 3px 8px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--pg-accent) 19%, var(--pg-hairline));
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--pg-accent) 7%, transparent);
+  color: var(--pg-accent-text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  line-height: 1.45;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-inject-chip.is-more {
+  border-color: var(--pg-hairline);
+  background: var(--pg-surface);
+  color: var(--dshpp-mute);
+  font-weight: 600;
+}
+.dshpp-page .dshpp-inject-chips-empty {
+  color: var(--dshpp-mute);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.dshpp-page .dshpp-inject-footnote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.2%, transparent);
+  color: var(--dshpp-mute);
+  font-size: 11.8px;
+  line-height: 1.6;
+}
+.dshpp-page .dshpp-inject-footnote-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--pg-accent-text);
+}
+
+@container purge-page (max-width: 1160px) {
+  .dshpp-page .dshpp-inject-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dshpp-page .dshpp-inject-sessions-card {
+    grid-column: 1 / -1;
+  }
+}
+@container purge-page (max-width: 780px) {
+  .dshpp-page .dshpp-inject-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dshpp-page .dshpp-inject-sessions-card {
+    grid-column: auto;
+  }
+  .dshpp-page .dshpp-inject-hero {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  .dshpp-page .dshpp-inject-hero-status {
+    margin-left: 0;
+  }
+}
+@container purge-page (max-width: 520px) {
+  .dshpp-page .dshpp-inject-hero {
+    gap: 12px;
+    padding: 16px;
+    border-radius: 15px;
+  }
+  .dshpp-page .dshpp-inject-hero-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+  .dshpp-page .dshpp-inject-hero h3 {
+    font-size: 18px;
+  }
+  .dshpp-page .dshpp-inject-card {
+    padding: 15px;
+  }
+  .dshpp-page .dshpp-inject-card-head {
+    flex-wrap: wrap;
+  }
+  .dshpp-page .dshpp-inject-layer-row {
+    gap: 8px;
+  }
+  .dshpp-page .dshpp-inject-state .dshpp-btn {
+    width: 100%;
+    margin-left: 0;
+  }
+}
+@keyframes dshpp-inject-pulse {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.82);
+  }
+}
+@keyframes dshpp-inject-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dshpp-page .dshpp-inject-hero-status i,
+  .dshpp-page .dshpp-inject-spinner {
+    animation: none;
+  }
+  .dshpp-page .dshpp-inject-page input[role="switch"],
+  .dshpp-page .dshpp-inject-page input[role="switch"]::before {
+    transition: none;
+  }
+}
+
+/* ── 首页换包提示：鲜绿成功、琥珀提醒、红色故障 ─────────────────────────
+   基础色与前景色混合，暗色主题保持鲜亮、浅色主题自动收深以维持对比度。 */
+.dshpp-page {
+  --pg-good: color-mix(in srgb, #20c977 82%, var(--dshpp-fg));
+  --pg-caution: color-mix(in srgb, #f5aa2b 82%, var(--dshpp-fg));
+  --pg-danger: color-mix(in srgb, #f0444a 82%, var(--dshpp-fg));
+}
+.dshpp-page .dshpp-layout-banner {
+  --layout-tone: var(--pg-good);
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid
+    color-mix(in srgb, var(--layout-tone) 28%, var(--pg-hairline));
+  border-radius: 14px;
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--layout-tone) 7%, transparent),
+      transparent 46%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--dshpp-fg) 3.8%, transparent),
+      color-mix(in srgb, var(--dshpp-fg) 1.5%, transparent)
+    );
+  color: var(--dshpp-fg);
+  font-size: 13px;
+  line-height: 1.55;
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--dshpp-fg) 4.5%, transparent) inset,
+    0 6px 18px rgb(0 0 0 / 7%);
+}
+.dshpp-page .dshpp-layout-banner.is-warn {
+  --layout-tone: var(--pg-caution);
+}
+.dshpp-page .dshpp-layout-banner.is-bad {
+  --layout-tone: var(--pg-danger);
+}
+.dshpp-page .dshpp-layout-banner.is-neutral {
+  --layout-tone: var(--pg-accent-text);
+}
+.dshpp-page .dshpp-layout-banner > summary,
+.dshpp-page .dshpp-layout-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px 16px;
+  color: var(--dshpp-fg);
+}
+.dshpp-page .dshpp-layout-banner > summary {
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background 0.16s ease;
+}
+.dshpp-page .dshpp-layout-banner > summary::-webkit-details-marker {
+  display: none;
+}
+.dshpp-page .dshpp-layout-banner > summary:hover {
+  background: color-mix(in srgb, var(--layout-tone) 5.5%, transparent);
+}
+.dshpp-page .dshpp-layout-banner > summary:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--layout-tone) 62%, transparent);
+  outline-offset: -2px;
+}
+.dshpp-page .dshpp-layout-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid
+    color-mix(in srgb, var(--layout-tone) 30%, var(--pg-hairline));
+  border-radius: 10px;
+  background: linear-gradient(
+    145deg,
+    color-mix(in srgb, var(--layout-tone) 17%, transparent),
+    color-mix(in srgb, var(--layout-tone) 7%, transparent)
+  );
+  color: var(--layout-tone);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--dshpp-fg) 12%, transparent) inset;
+}
+.dshpp-page .dshpp-layout-icon svg {
+  display: block;
+}
+.dshpp-page .dshpp-layout-heading {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.dshpp-page .dshpp-layout-heading strong {
+  display: block;
+  color: var(--layout-tone);
+  font-size: 13px;
+  font-weight: 635;
+  letter-spacing: 0.005em;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-layout-badge {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-height: 23px;
+  padding: 2px 9px;
+  border: 1px solid color-mix(in srgb, var(--layout-tone) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--layout-tone) 10%, transparent);
+  color: var(--layout-tone);
+  font-size: 11px;
+  font-weight: 620;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-layout-chevron {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  color: var(--dshpp-mute);
+  transition:
+    transform 0.18s ease,
+    background 0.16s ease;
+}
+.dshpp-page .dshpp-layout-chevron svg {
+  display: block;
+}
+.dshpp-page .dshpp-layout-banner[open] > summary .dshpp-layout-chevron {
+  background: color-mix(in srgb, var(--layout-tone) 9%, transparent);
+  color: var(--layout-tone);
+  transform: rotate(180deg);
+}
+.dshpp-page .dshpp-layout-body {
+  padding: 13px 16px 15px 60px;
+  border-top: 1px solid
+    color-mix(in srgb, var(--layout-tone) 15%, var(--pg-hairline));
+  background: color-mix(in srgb, var(--layout-tone) 2.4%, transparent);
+}
+.dshpp-page .dshpp-layout-lead,
+.dshpp-page .dshpp-layout-emphasis {
+  margin: 0;
+  font-size: 12.4px;
+  line-height: 1.68;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-layout-lead {
+  color: color-mix(in srgb, var(--dshpp-fg) 82%, transparent);
+}
+.dshpp-page .dshpp-layout-emphasis {
+  margin-top: 10px;
+  padding: 8px 10px;
+  border-left: 2px solid var(--layout-tone);
+  border-radius: 0 8px 8px 0;
+  background: color-mix(in srgb, var(--layout-tone) 8%, transparent);
+  color: var(--dshpp-fg);
+  font-weight: 520;
+}
+.dshpp-page .dshpp-layout-rows {
+  display: grid;
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2%, transparent);
+}
+.dshpp-page .dshpp-layout-row {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 8px 11px;
+  font-size: 12px;
+  line-height: 1.65;
+}
+.dshpp-page .dshpp-layout-row + .dshpp-layout-row {
+  border-top: 1px solid color-mix(in srgb, var(--dshpp-fg) 7%, transparent);
+}
+.dshpp-page .dshpp-layout-key {
+  color: var(--dshpp-mute);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dshpp-page .dshpp-layout-value {
+  min-width: 0;
+  color: var(--dshpp-fg);
+  font-weight: 540;
+  overflow-wrap: anywhere;
+}
+.dshpp-page .dshpp-layout-inline-note {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.4%, transparent);
+  color: var(--dshpp-mute);
+  font-size: 12.4px;
+  line-height: 1.65;
+}
+/* 其它沿用 layout-details 的轻量诊断（如梁神提示词过滤）也不再裸露宿主字号。 */
+.dshpp-page .dshpp-layout-details:not(.dshpp-layout-banner) {
+  margin: 0;
+  padding: 9px 12px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--dshpp-fg) 2.2%, transparent);
+  color: var(--dshpp-mute);
+  font-size: 12.2px;
+  line-height: 1.65;
+}
+.dshpp-page .dshpp-layout-details:not(.dshpp-layout-banner) > summary {
+  color: var(--dshpp-fg);
+  font-weight: 560;
+  cursor: pointer;
+}
+.dshpp-page .dshpp-layout-details:not(.dshpp-layout-banner) .dshpp-note {
+  margin: 8px 0 0;
+  color: var(--dshpp-mute);
+  font-size: 12.2px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+@container purge-page (max-width: 680px) {
+  .dshpp-page .dshpp-layout-body {
+    padding-left: 14px;
+  }
+  .dshpp-page .dshpp-layout-banner > summary,
+  .dshpp-page .dshpp-layout-head {
+    gap: 10px;
+    padding: 12px;
+  }
+  .dshpp-page .dshpp-layout-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+  }
+  .dshpp-page .dshpp-layout-heading strong {
+    font-size: 12.8px;
+  }
+  .dshpp-page .dshpp-layout-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dshpp-page .dshpp-layout-banner > summary,
+  .dshpp-page .dshpp-layout-chevron {
+    transition: none;
+  }
+}
+
+/* ── 全局选择条：使用 Chromium 可样式化原生 select，保留原生键盘/表单语义，
+   同时把白底系统弹层、青色高亮替换为跟随面板主题的暗色浮层。旧内核走下方
+   不支持查询里的 color-scheme/option 降级，不会退回完全透明或丢失控件。 */
+@supports (appearance: base-select) {
+  .dshpp-page select,
+  .dshpp-page select::picker(select) {
+    appearance: base-select;
+    -webkit-appearance: base-select;
+  }
+  .dshpp-page select {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 10px 0 12px;
+    border: 1px solid var(--pg-hairline-strong);
+    border-radius: 10px;
+    background-color: var(--pg-surface-raised);
+    color: var(--dshpp-fg);
+    font-size: 13px;
+    font-weight: 520;
+    line-height: 1.4;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background 0.16s ease,
+      border-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+  .dshpp-page select::picker-icon {
+    display: block;
+    flex: none;
+    margin-left: auto;
+    color: var(--dshpp-mute);
+    font-size: 14px;
+    transition:
+      transform 0.18s ease,
+      color 0.16s ease;
+  }
+  .dshpp-page select:open::picker-icon {
+    color: var(--pg-accent-text);
+    transform: rotate(180deg);
+  }
+  .dshpp-page select:hover:not(:disabled) {
+    border-color: color-mix(
+      in srgb,
+      var(--pg-accent) 30%,
+      var(--pg-hairline-strong)
+    );
+    background-color: var(--pg-surface-raised);
+  }
+  .dshpp-page select:focus-visible {
+    border-color: color-mix(in srgb, var(--pg-accent) 55%, var(--pg-hairline));
+    outline: 2px solid color-mix(in srgb, var(--pg-accent) 38%, transparent);
+    outline-offset: 1px;
+    box-shadow: none;
+  }
+  .dshpp-page select:open {
+    border-color: color-mix(in srgb, var(--pg-accent) 58%, var(--pg-hairline));
+    background-color: color-mix(
+      in srgb,
+      var(--pg-accent) 8%,
+      var(--pg-surface-raised)
+    );
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--pg-accent) 12%, transparent);
+    outline: none;
+  }
+  .dshpp-page select:disabled {
+    cursor: not-allowed;
+  }
+  .dshpp-page select::picker(select) {
+    box-sizing: border-box;
+    width: max-content;
+    min-width: anchor-size(width);
+    max-width: min(420px, calc(100vw - 24px));
+    max-height: min(320px, 52vh);
+    margin-block: 6px;
+    padding: 6px;
+    overflow-y: auto;
+    border: 1px solid color-mix(in srgb, var(--dshpp-fg) 18%, transparent);
+    border-radius: 12px;
+    background-color: var(--dsw-alias-bg-base, #1c1f29);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--dshpp-fg) 5%, transparent),
+      color-mix(in srgb, var(--dshpp-fg) 1.5%, transparent)
+    );
+    color: var(--dshpp-fg);
+    font-family: inherit;
+    font-size: 12.8px;
+    line-height: 1.45;
+    box-shadow:
+      0 18px 44px rgb(0 0 0 / 36%),
+      0 3px 10px rgb(0 0 0 / 20%),
+      0 1px 0 color-mix(in srgb, var(--dshpp-fg) 7%, transparent) inset;
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+    transform-origin: top center;
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--dshpp-fg) 24%, transparent)
+      transparent;
+    transition:
+      opacity 0.13s ease,
+      transform 0.13s ease,
+      display 0.13s allow-discrete,
+      overlay 0.13s allow-discrete;
+  }
+  .dshpp-page select:open::picker(select) {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  .dshpp-page select option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 34px;
+    padding: 7px 10px;
+    border: 0;
+    border-radius: 8px;
+    background-color: transparent;
+    color: var(--dshpp-fg);
+    font-family: inherit;
+    font-size: 12.8px;
+    font-weight: 480;
+    line-height: 1.45;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+    transition:
+      background 0.12s ease,
+      color 0.12s ease;
+  }
+  .dshpp-page select option:hover,
+  .dshpp-page select option:focus-visible {
+    background-color: color-mix(in srgb, var(--pg-accent) 16%, transparent);
+    color: var(--dshpp-fg);
+    outline: none;
+  }
+  .dshpp-page select option:checked {
+    background-color: color-mix(in srgb, var(--pg-accent) 11%, transparent);
+    color: var(--pg-accent-text);
+    font-weight: 620;
+  }
+  .dshpp-page select option:checked:hover,
+  .dshpp-page select option:checked:focus-visible {
+    background-color: color-mix(in srgb, var(--pg-accent) 18%, transparent);
+  }
+  .dshpp-page select option::checkmark {
+    order: 2;
+    margin-left: auto;
+    color: var(--pg-accent-text);
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .dshpp-page .dshpp-update-setting select {
+    gap: 6px;
+    min-height: 32px;
+    height: 32px;
+    padding: 0 9px 0 11px;
+    border-radius: 9px;
+    font-size: 12.5px;
+  }
+  .dshpp-page .dshpp-backup-tools select {
+    height: 36px;
+  }
+  .dshpp-page .dshpp-release-picker select {
+    min-width: 180px;
+  }
+}
+@supports not (appearance: base-select) {
+  .dshpp-page select {
+    color-scheme: dark;
+    cursor: pointer;
+  }
+  .dshpp-page select option {
+    background-color: var(--dsw-alias-bg-base, #1c1f29);
+    color: var(--dshpp-fg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dshpp-page select,
+  .dshpp-page select::picker-icon,
+  .dshpp-page select::picker(select),
+  .dshpp-page select option {
+    transition: none;
   }
 }
