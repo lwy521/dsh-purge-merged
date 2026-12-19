@@ -1850,19 +1850,17 @@ label.dshpp-scope-row {
   background: color-mix(in srgb, var(--dshpp-fg) 2.5%, transparent);
 }
 .dshpp-page .dshpp-step-no {
-  width: 28px;
+  width: 22px;
   height: 28px;
   border: 0;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #3567f0 0%, #6558e8 100%);
-  color: #fff;
-  font-size: 12.5px;
+  border-radius: 0;
+  background: none;
+  color: var(--pg-accent-text);
+  font-size: 14px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-  box-shadow:
-    0 3px 9px rgb(53 103 240 / 28%),
-    inset 0 1px 0 rgb(255 255 255 / 24%);
+  box-shadow: none;
 }
 .dshpp-page .dshpp-step b {
   margin: 2px 0 4px;
@@ -1877,9 +1875,9 @@ label.dshpp-scope-row {
   line-height: 1.65;
 }
 .dshpp-page .dshpp-step .dshpp-step-no {
-  color: #fff;
-  font-size: 12.5px;
-  text-shadow: 0 1px 1px rgb(24 39 110 / 28%);
+  color: var(--pg-accent-text);
+  font-size: 14px;
+  text-shadow: none;
 }
 .dshpp-page .dshpp-flow-foot {
   margin-top: 13px;
@@ -2720,5 +2718,45 @@ label.dshpp-scope-row {
   }
   .dshpp-page .dshpp-hook-control {
     margin-left: 14px;
+  }
+}
+
+/* ── 维护区左右分栏：版本与发行 / 本机备份并排，消除右侧大块留白 ───────── */
+.dshpp-page .dshpp-maint-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: stretch;
+  gap: 12px;
+  min-width: 0;
+}
+.dshpp-page .dshpp-maint-grid .dshpp-maint-section {
+  gap: 11px;
+  padding: 15px 16px 16px;
+  border: 1px solid var(--pg-hairline);
+  border-radius: 14px;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--dshpp-fg) 3.2%, transparent),
+    color-mix(in srgb, var(--dshpp-fg) 1.4%, transparent)
+  );
+}
+.dshpp-page .dshpp-release-section .dshpp-update-actions {
+  align-items: center;
+}
+.dshpp-page .dshpp-maint-footnote {
+  margin-top: -4px !important;
+  padding-inline: 2px;
+  color: var(--dshpp-mute) !important;
+  font-size: 11.5px !important;
+  line-height: 1.7 !important;
+  overflow-wrap: anywhere;
+}
+
+@container purge-page (max-width: 980px) {
+  .dshpp-page .dshpp-maint-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dshpp-page .dshpp-maint-footnote {
+    margin-top: -5px !important;
   }
 }

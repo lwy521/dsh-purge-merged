@@ -82,6 +82,19 @@ test('Atom fallback accepts the canonical SHA256SUMS asset and legacy .txt check
   assert.deepEqual(legacy,['https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.16/SHA256SUMS','https://github.com/lwy521/dsh-purge-merged/releases/download/v1.8.16/SHA256SUMS.txt']);
 });
 
+test('one proxy failure shared by the API, Atom fallback and latest-version lookup is shown once',async()=>{
+  const {checkUpdate}=await import('../lib/update.js');
+  const cause='更新通道配置的代理连接失败（ECONNREFUSED，尝试 3 次）；请确认代理软件已启动，并监听更新通道中填写的地址、端口和协议';
+  const result=await checkUpdate({
+    listVersions:async()=>({versions:[],releases:[],error:cause,degraded:'releases.atom 降级失败：'+cause,stale:false}),
+    installSites:()=>[],
+    readPublishedVersion:async()=>{throw Error(cause);},
+  });
+  assert.equal(result.ok,false);assert.equal(result.hasUpdate,null);
+  assert.equal(result.error.split(cause).length-1,1);
+  assert.match(result.error,/releases\.atom 回退同样失败；最新正式版同样未能确认$/);
+});
+
 test('concurrent update contexts keep independent credentials across awaits and redirects',async()=>{
  const {withUpdateEnvironment}=await import('../lib/update-http.js');
  const {setTimeout:pause}=await import('node:timers/promises');

@@ -916,166 +916,170 @@ export function CommunityMaintenance({ localVersion = "" } = {}) {
     }),
     h(
       "div",
-      { className: "dshpp-maint-section" },
+      { className: "dshpp-maint-grid" },
       h(
         "div",
-        { className: "dshpp-section-heading" },
-        h("h4", null, "版本与发行"),
-        h("span", null, "检查更新、回看动作或切换发行版"),
-      ),
-      h(
-        "div",
-        { className: "dshpp-row dshpp-update-actions" },
+        { className: "dshpp-maint-section dshpp-release-section" },
         h(
-          Btn,
-          {
-            className: "dshpp-btn-soft",
-            disabled: busy,
-            onClick: () => run("check"),
-          },
-          "检查社区版更新",
+          "div",
+          { className: "dshpp-section-heading" },
+          h("h4", null, "版本与发行"),
+          h("span", null, "检查更新、回看动作或切换发行版"),
         ),
         h(
-          Btn,
-          {
-            disabled: busy,
-            onClick: async () => {
-              try {
-                const r = await apiJson("/dsh-purge/audit?limit=10");
-                const lines = (r.entries || []).map(
-                  (x) =>
-                    `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
-                      Object.fromEntries(
-                        Object.entries(x).filter(
-                          ([k]) => !["at", "event", "pid"].includes(k),
-                        ),
-                      ),
-                    )}`,
-                );
-                setNotice(lines.length ? lines.join("\n") : "还没有动作记录");
-              } catch (e) {
-                setNotice(e.message);
-              }
+          "div",
+          { className: "dshpp-row dshpp-update-actions" },
+          h(
+            Btn,
+            {
+              className: "dshpp-btn-soft",
+              disabled: busy,
+              onClick: () => run("check"),
             },
-          },
-          "最近动作",
-        ),
-        h(
-          "a",
-          {
-            className: "dshpp-link-button",
-            href: "https://github.com/lwy521/dsh-purge-merged/releases",
-            target: "_blank",
-            rel: "noreferrer",
-          },
-          "发行记录",
-        ),
-      ),
-      releases?.length
-        ? h(
-            "div",
-            { className: "dshpp-row dshpp-release-picker" },
-            h("span", { className: "dshpp-picker-label" }, "可选发行版"),
-            h(
-              "select",
-              {
-                "aria-label": "选择社区发行版本",
-                value: release,
-                onChange: (e) => setRelease(e.target.value),
-                disabled: busy,
+            "检查社区版更新",
+          ),
+          h(
+            Btn,
+            {
+              disabled: busy,
+              onClick: async () => {
+                try {
+                  const r = await apiJson("/dsh-purge/audit?limit=10");
+                  const lines = (r.entries || []).map(
+                    (x) =>
+                      `${new Date(x.at).toLocaleString()}  ${x.event}  ${JSON.stringify(
+                        Object.fromEntries(
+                          Object.entries(x).filter(
+                            ([k]) => !["at", "event", "pid"].includes(k),
+                          ),
+                        ),
+                      )}`,
+                  );
+                  setNotice(lines.length ? lines.join("\n") : "还没有动作记录");
+                } catch (e) {
+                  setNotice(e.message);
+                }
               },
-              releases.map((r) =>
-                h("option", { key: r.ref, value: r.ref }, r.label),
-              ),
-            ),
-            h(
-              Btn,
-              { disabled: busy || !release, onClick: () => run("update") },
-              "安装所选版本",
-            ),
-          )
-        : null,
-    ),
-    h(
-      "div",
-      { className: "dshpp-maint-section dshpp-backup-section" },
-      h(
-        "div",
-        { className: "dshpp-section-heading" },
-        h("h4", null, "本机备份"),
-        h("span", null, "备份与回滚只影响本机插件数据"),
-        h(
-          Btn,
-          {
-            tiny: true,
-            className: "dshpp-refresh-btn",
-            disabled: busy || listState === "loading",
-            onClick: load,
-          },
-          "刷新备份列表",
-        ),
-      ),
-      listState === "loading"
-        ? h(
-            "p",
-            { className: "dshpp-inline-notice", role: "status" },
-            "正在读取备份…",
-          )
-        : null,
-      listState === "error"
-        ? h("p", { role: "alert" }, `读取备份失败：${listError}`)
-        : null,
-      listState === "ready" && !value.backups.length
-        ? h(
-            "p",
-            { className: "dshpp-inline-notice", role: "status" },
-            "暂无备份",
-          )
-        : null,
-      h(
-        "div",
-        { className: "dshpp-row dshpp-backup-tools" },
-        h(
-          Btn,
-          {
-            className: "dshpp-btn-soft",
-            disabled: busy,
-            onClick: () => run("backup"),
-          },
-          "立即备份",
-        ),
-        h(
-          "select",
-          {
-            className: "dshpp-backup-select",
-            "aria-label": "选择回滚备份",
-            value: selected,
-            onChange: (e) => setSelected(e.target.value),
-            disabled: busy || listState !== "ready",
-          },
-          h("option", { value: "" }, "选择备份"),
-          ...(value?.backups || []).map((b) =>
-            h(
-              "option",
-              { key: b.id, value: b.id },
-              `${new Date(b.created_at).toLocaleString()} · ${b.plugins.map((p) => p.version).join(" / ")}`,
-            ),
+            },
+            "最近动作",
+          ),
+          h(
+            "a",
+            {
+              className: "dshpp-link-button",
+              href: "https://github.com/lwy521/dsh-purge-merged/releases",
+              target: "_blank",
+              rel: "noreferrer",
+            },
+            "发行记录",
           ),
         ),
-        h(
-          Btn,
-          {
-            disabled: busy || !selected || listState !== "ready",
-            onClick: () => run("rollback"),
-          },
-          "回滚插件",
-        ),
+        releases?.length
+          ? h(
+              "div",
+              { className: "dshpp-row dshpp-release-picker" },
+              h("span", { className: "dshpp-picker-label" }, "可选发行版"),
+              h(
+                "select",
+                {
+                  "aria-label": "选择社区发行版本",
+                  value: release,
+                  onChange: (e) => setRelease(e.target.value),
+                  disabled: busy,
+                },
+                releases.map((r) =>
+                  h("option", { key: r.ref, value: r.ref }, r.label),
+                ),
+              ),
+              h(
+                Btn,
+                { disabled: busy || !release, onClick: () => run("update") },
+                "安装所选版本",
+              ),
+            )
+          : null,
       ),
       h(
-        "p",
-        { className: "dshpp-hint" },
-        "备份只保存在本机。回滚保留当前提示词、规则和其他插件设置；安装或回滚后需要重启 DSH 进程；仅刷新浏览器不会加载新版后端。",
+        "div",
+        { className: "dshpp-maint-section dshpp-backup-section" },
+        h(
+          "div",
+          { className: "dshpp-section-heading" },
+          h("h4", null, "本机备份"),
+          h("span", null, "备份与回滚只影响本机插件数据"),
+          h(
+            Btn,
+            {
+              tiny: true,
+              className: "dshpp-refresh-btn",
+              disabled: busy || listState === "loading",
+              onClick: load,
+            },
+            "刷新备份列表",
+          ),
+        ),
+        listState === "loading"
+          ? h(
+              "p",
+              { className: "dshpp-inline-notice", role: "status" },
+              "正在读取备份…",
+            )
+          : null,
+        listState === "error"
+          ? h("p", { role: "alert" }, `读取备份失败：${listError}`)
+          : null,
+        listState === "ready" && !value.backups.length
+          ? h(
+              "p",
+              { className: "dshpp-inline-notice", role: "status" },
+              "暂无备份",
+            )
+          : null,
+        h(
+          "div",
+          { className: "dshpp-row dshpp-backup-tools" },
+          h(
+            Btn,
+            {
+              className: "dshpp-btn-soft",
+              disabled: busy,
+              onClick: () => run("backup"),
+            },
+            "立即备份",
+          ),
+          h(
+            "select",
+            {
+              className: "dshpp-backup-select",
+              "aria-label": "选择回滚备份",
+              value: selected,
+              onChange: (e) => setSelected(e.target.value),
+              disabled: busy || listState !== "ready",
+            },
+            h("option", { value: "" }, "选择备份"),
+            ...(value?.backups || []).map((b) =>
+              h(
+                "option",
+                { key: b.id, value: b.id },
+                `${new Date(b.created_at).toLocaleString()} · ${b.plugins.map((p) => p.version).join(" / ")}`,
+              ),
+            ),
+          ),
+          h(
+            Btn,
+            {
+              disabled: busy || !selected || listState !== "ready",
+              onClick: () => run("rollback"),
+            },
+            "回滚插件",
+          ),
+        ),
       ),
+    ),
+    h(
+      "p",
+      { className: "dshpp-hint dshpp-maint-footnote" },
+      "备份只保存在本机。回滚保留当前提示词、规则和其他插件设置；安装或回滚后需要重启 DSH 进程；仅刷新浏览器不会加载新版后端。",
     ),
     notice
       ? h("p", { className: "dshpp-maint-notice", role: "status" }, notice)
