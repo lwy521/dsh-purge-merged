@@ -325,6 +325,81 @@ test("selfcheck inferred and unknown values show warning labels and explanation 
   await unmount(tree);
 });
 
+test("可选救援与新会话思考默认关闭；点击只提交对应字段并按后端结果更新", async () => {
+  const state = {
+    enabled: true,
+    refusalRetry: false,
+    refusalRetryEffort: "",
+    thinkingEffort: "max",
+  };
+  const h = harness((c) => {
+    if (c.method === "GET")
+      return reply(
+        c.url.endsWith("/boost")
+          ? { ok: true, ...state }
+          : { ok: true, layers: [] },
+      );
+    if (Object.prototype.hasOwnProperty.call(c.body, "rescue")) {
+      state.refusalRetry = state.refusalRetry || c.body.rescue === true;
+      state.refusalRetryEffort = c.body.rescue ? "off" : "";
+      return reply({
+        ok: true,
+        refusalRetry: state.refusalRetry,
+        refusalRetryEffort: state.refusalRetryEffort,
+      });
+    }
+    state.thinkingEffort = c.body.thinkingOff ? "off" : "max";
+    return reply({ ok: true, thinkingEffort: state.thinkingEffort });
+  }, "StatusExtras");
+  const tree = await mount(h);
+  let rendered = text(tree);
+  assert(rendered.includes("拒答 Off 纯文本救援"));
+  assert(rendered.includes("新会话默认关闭思考"));
+  const toggles = () =>
+    tree.root
+      .findAllByType("button")
+      .filter((b) => ["开启", "关闭"].includes(b.children.join("")));
+  assert.deepEqual(
+    toggles().map((b) => b.children.join("")),
+    ["关闭", "开启", "开启"],
+  );
+  const tap = async (index) =>
+    act(async () => {
+      await toggles()[index].props.onClick();
+      await flush();
+    });
+  await tap(1);
+  assert.equal(state.refusalRetryEffort, "off");
+  assert(rendered.includes("拒答 Off 纯文本救援"));
+  assert(text(tree).includes("已开启：首次仍正常思考，仅拒答后的重试改用 Off"));
+  assert.deepEqual(
+    toggles().map((b) => b.children.join("")),
+    ["关闭", "关闭", "开启"],
+  );
+  await tap(2);
+  assert.equal(state.thinkingEffort, "off");
+  assert(text(tree).includes("已开启：之后的新会话默认 Off，已有对话不变"));
+  assert.deepEqual(
+    toggles().map((b) => b.children.join("")),
+    ["关闭", "关闭", "关闭"],
+  );
+  await tap(1);
+  assert.equal(state.refusalRetryEffort, "");
+  assert.equal(state.refusalRetry, true);
+  assert(text(tree).includes("已关闭 Off 救援，保留其它重试设置"));
+  await tap(2);
+  assert.equal(state.thinkingEffort, "max");
+  assert(text(tree).includes("已恢复：之后的新会话默认 Max，已有对话不变"));
+  const posts = h.calls.filter((c) => c.method === "POST").map((c) => c.body);
+  assert.deepEqual(posts, [
+    { rescue: true },
+    { thinkingOff: true },
+    { rescue: false },
+    { thinkingOff: false },
+  ]);
+  await unmount(tree);
+});
+
 test("cached releases and failed fallbacks are visible instead of claiming latest", async () => {
   for (const failed of [false, true]) {
     const h = harness((c) =>

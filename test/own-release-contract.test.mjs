@@ -12,7 +12,7 @@ const repo = "lwy521/dsh-purge-merged";
 
 test("package metadata and installer links point at the owned repository", () => {
   assert.equal(pkg.name, "dsh-purge-merged");
-  assert.equal(pkg.version, "1.8.17");
+  assert.equal(pkg.version, "1.8.18");
   assert.match(pkg.repository.url, new RegExp(repo + "\\.git$"));
   assert.match(pkg.homepage, new RegExp("github\\.com/" + repo));
   assert.equal(pkg.dsh.install.git, `https://github.com/${repo}.git`);
@@ -46,7 +46,7 @@ test("frontend source registers real configuration entries only and the checked-
   assert.match(entry, /plugins\.row\.config/);
   assert.ok(client.startsWith("// Generated from src/ by npm run build. Do not edit."));
   assert.match(client, /load\(\{id:"dsh-purge-merged",factory:/);
-  assert.ok(client.includes("1.8.17"));
+  assert.ok(client.includes("1.8.18"));
 });
 
 test("the host can resolve localized display metadata while technical identity stays stable", () => {

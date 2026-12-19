@@ -26,6 +26,9 @@ function useText() {
 export function StatusExtras({ status = null, onStatus = () => {} }) {
   const [check, setCheck] = useState(null);
   const [boost, setBoost] = useState(null);
+  const [rescue, setRescue] = useState(null);
+  const [thinkingOff, setThinkingOff] = useState(null);
+  const [saving, setSaving] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const load = () =>
@@ -34,8 +37,16 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
         .then(setCheck)
         .catch(() => setCheck(null)),
       apiJson("/dsh-purge/boost")
-        .then((r) => setBoost(!!r.enabled))
-        .catch(() => setBoost(null)),
+        .then((r) => {
+          setBoost(!!r.enabled);
+          setRescue(r.refusalRetryEffort === "off");
+          setThinkingOff(r.thinkingEffort === "off");
+        })
+        .catch(() => {
+          setBoost(null);
+          setRescue(null);
+          setThinkingOff(null);
+        }),
     ]);
   useEffect(() => {
     load();
@@ -62,6 +73,39 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
       setNotice(e.message);
     } finally {
       setBusy(false);
+    }
+  }
+  async function switchSetting(field) {
+    if (saving) return;
+    setSaving(field);
+    try {
+      const current = field === "rescue" ? rescue : thinkingOff;
+      const r = await apiJson("/dsh-purge/boost", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ [field]: !current }),
+      });
+      if (field === "rescue") {
+        const on = r.refusalRetryEffort === "off";
+        setRescue(on);
+        setNotice(
+          on
+            ? "已开启：首次仍正常思考，仅拒答后的重试改用 Off 纯文本"
+            : "已关闭 Off 救援，保留其它重试设置",
+        );
+      } else {
+        const on = r.thinkingEffort === "off";
+        setThinkingOff(on);
+        setNotice(
+          on
+            ? "已开启：之后的新会话默认 Off，已有对话不变"
+            : "已恢复：之后的新会话默认 Max，已有对话不变",
+        );
+      }
+    } catch (e) {
+      setNotice(e.message);
+    } finally {
+      setSaving("");
     }
   }
   const layers = check && Array.isArray(check.layers) ? check.layers : [];
@@ -308,6 +352,100 @@ export function StatusExtras({ status = null, onStatus = () => {} }) {
           onClick: toggle,
         },
         boost ? "关闭" : "开启",
+      ),
+    ),
+    h(
+      "div",
+      { className: "dshpp-boost-row dshpp-optional-row" },
+      h(
+        "div",
+        { className: "dshpp-boost-copy" },
+        h(
+          "span",
+          { className: "dshpp-boost-title" },
+          h("i", {
+            className:
+              "dshpp-dot " +
+              (rescue === null ? "" : rescue ? "is-ok" : "is-off"),
+          }),
+          "拒答 Off 纯文本救援",
+          h(
+            HelpTip,
+            { title: "拒答 Off 纯文本救援" },
+            "可选兜底，默认关闭。首次请求仍按 Max/High 正常思考；只有模型拒答后的重试改用 Off，并移除工具，只接收纯文本正文。已有工具历史的请求不改档。",
+          ),
+        ),
+        h(
+          "span",
+          { className: "dshpp-boost-desc" },
+          "仅重试降为 Off 并移除工具，首次请求不变",
+        ),
+      ),
+      h(
+        "span",
+        {
+          className:
+            "dshpp-state-badge " +
+            (rescue === null ? "" : rescue ? "is-on" : "is-off"),
+        },
+        rescue === null ? "…" : rescue ? "已开启" : "已关闭",
+      ),
+      h(
+        Btn,
+        {
+          tiny: true,
+          className: "dshpp-runtime-action",
+          disabled: rescue === null || saving !== "",
+          onClick: () => switchSetting("rescue"),
+        },
+        saving === "rescue" ? "…" : rescue ? "关闭" : "开启",
+      ),
+    ),
+    h(
+      "div",
+      { className: "dshpp-boost-row dshpp-optional-row" },
+      h(
+        "div",
+        { className: "dshpp-boost-copy" },
+        h(
+          "span",
+          { className: "dshpp-boost-title" },
+          h("i", {
+            className:
+              "dshpp-dot " +
+              (thinkingOff === null ? "" : thinkingOff ? "is-ok" : "is-off"),
+          }),
+          "新会话默认关闭思考",
+          h(
+            HelpTip,
+            { title: "新会话默认关闭思考" },
+            "单独的可选预设开关，默认关闭。仅把桌面 profile 之后新建会话的默认推理档设为 Off；不会修改全局默认，也不会改变当前对话，可随时关闭恢复 Max。",
+          ),
+        ),
+        h(
+          "span",
+          { className: "dshpp-boost-desc" },
+          "仅新会话默认 Off，已有对话不变，可恢复 Max",
+        ),
+      ),
+      h(
+        "span",
+        {
+          className:
+            "dshpp-state-badge " +
+            (thinkingOff === null ? "" : thinkingOff ? "is-on" : "is-off"),
+        },
+        thinkingOff === null ? "…" : thinkingOff ? "已开启" : "已关闭",
+      ),
+      h(
+        Btn,
+        {
+          tiny: true,
+          className: "dshpp-runtime-action",
+          disabled: thinkingOff === null || saving !== "",
+          onClick: () => switchSetting("thinkingOff"),
+        },
+        saving === "thinkingOff" ? "…" : thinkingOff ? "关闭" : "开启",
       ),
     ),
     notice

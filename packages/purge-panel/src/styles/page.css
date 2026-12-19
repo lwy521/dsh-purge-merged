@@ -2033,6 +2033,9 @@ label.dshpp-scope-row {
   border-radius: 12px;
   background: color-mix(in srgb, var(--dshpp-fg) 2.8%, transparent);
 }
+.dshpp-page .dshpp-boost-row + .dshpp-boost-row {
+  margin-top: 8px;
+}
 .dshpp-page .dshpp-boost-copy {
   display: flex;
   align-items: center;

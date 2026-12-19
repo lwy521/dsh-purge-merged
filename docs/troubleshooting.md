@@ -142,6 +142,8 @@ Linux CLI/Web 先按 README 下载脚本；只有已在仓库根目录才可用 
 - 不要把所有 `complete: false` 都归为 CMD 故障：按 `failed`、`host_written`、`hook_restore_failed`、`cli_repair`、`cmd_flash` 的明确结果逐项诊断。旧后端缺字段时保留未知，不假定成功或提示词已写入。收集客户端发行名称、客户端与底层 DSH 版本、操作系统及脱敏错误。
 - 遇到 `Desktop CLI runtime repair failed` 时，检查同一次响应的 `cli_repair`。Windows 仅对已识别的解包 CLI 改写 runtime 路径，旧联接移除失败会尝试恢复 CLI 并报告结果。其他平台继续使用相对链接。未知目标、越界和权限错误都会保留现场并报错。
 - 拒绝检测：`purge-community retry on|off`（默认 **off**，存在 `tuning.json` 的 `refusalRetry`），`retry decompose on|off` 控 `refusalDecompose`（默认开）。实现在 `llm/stream` waterfall 上包一层，不改宿主、不改注入正文。
+- 可选增强默认关闭：`purge-community retry rescue on` 才写入 `refusalRetryEffort="off"` 并开启拒答重试；首次请求仍按所选档位正常思考，只在拒答后的重试改用 Off、移除工具并只接收纯文本，带工具历史的请求不变。`rescue off` 只撤救援降档，保留其它重试设置。`purge-community thinking off|low|high|max` 只改桌面 profile 的新会话默认档，不改已有对话；关闭开关恢复 Max。`purge-community doctor` 分别报告加载、自检、自动恢复和默认档原因，不能把接口错误当作注入失效。
+- 宿主在真实用户消息后连续追加的已知提醒（`time-context` / `runtime-context` / `skill-catalog` / `agent-instructions`，且整条正文是完整的 `<system-reminder>…</system-reminder>`）可以作为拒答重试的尾缀；重试只改系统提示，不改写、删除、重排或补发任何用户、提醒、附件、工具或历史消息。该形状跳过会改写用户正文的 seed 臂；其它结构化、多模态、插件、技能、工具、助手或未知尾部仍原样透传一次，并记 `refusal_retry_skipped`（仅固定分类，不记正文）。
 - 判定流程：缓冲输出开头最多 400 字符（或遇工具调用/结束块/推理块）→ 去掉行首列表符号与 `结论：` 等前缀 → 匹配拒绝特征（中文对象后置句式如 `这条我不做`、`这份我不出` 必须命中）→ 命中则丢弃本次输出、在系统提示尾部追加加固语重跑一次 → 仍拒绝则第二次改用虚构框架（本地合成夹具，保留代码/步骤/占位符）→ `refusalDecompose` 开时第三次只要最小可交付组件 → 仍未通过则输出最后一次结果并记 `refused / exhausted`。**禁止无限重试。**
 - 排查拒绝率先看 `purge-community audit --limit 20`：`refusal_retry` 记长度、前 80 字符、命中规则、`attempt`、`frame`；`refusal_retry_outcome` 记成功/耗尽，其 text/tool_call/reasoning_only/empty 只表示传输形态，error/cancelled 表示失败或取消——不能据此宣称任务成功或内容质量。再决定是否调 `injection` 或 `boost`。
 
